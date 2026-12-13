@@ -1,0 +1,3535 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Echoes (回響) - 好朋友的療癒小手帳</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter, Noto Sans TC & Zen Maru Gothic -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Zen Maru Gothic', 'Noto Sans TC', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #fff5f5 0%, #f3f0ff 50%, #eef6ff 100%);
+            color: #334155;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+        /* Hide scrollbars cleanly */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Full-viewport adaptive app shell for mobile, tablet & desktop */
+        .app-shell {
+            width: 100%;
+            min-height: 100vh;
+            min-height: 100dvh;
+            margin: 0 auto;
+            position: relative;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            background-color: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            transition: background 0.4s ease;
+        }
+        .app-bg-layer {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            transition: background-image 0.4s ease, background-color 0.4s ease;
+            pointer-events: none;
+        }
+        .app-bg-overlay {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            background-color: rgba(255, 250, 248, 0.45);
+            backdrop-filter: blur(4px);
+            transition: background-color 0.3s ease;
+            pointer-events: none;
+        }
+        .app-foreground {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            min-height: 100dvh;
+            width: 100%;
+        }
+        .content-container {
+            width: 100%;
+            max-width: 1120px;
+            margin: 0 auto;
+        }
+        /* Cute Cartoon Mascot Walking & Floating Animations */
+        @keyframes mascotPatrol {
+            0% { left: 10px; transform: scaleX(1); }
+            45% { left: calc(100% - 54px); transform: scaleX(1); }
+            50% { left: calc(100% - 54px); transform: scaleX(-1); }
+            95% { left: 10px; transform: scaleX(-1); }
+            100% { left: 10px; transform: scaleX(1); }
+        }
+        @keyframes mascotBob {
+            0%, 100% { transform: translateY(0px) rotate(-2deg); }
+            50% { transform: translateY(-4px) rotate(3deg); }
+        }
+        @keyframes mascotCornerPeek {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-5px) rotate(4deg); }
+        }
+        @keyframes mascotJump {
+            0% { transform: translateY(0) scale(1); }
+            40% { transform: translateY(-16px) scale(1.12); }
+            70% { transform: translateY(2px) scale(0.95); }
+            100% { transform: translateY(0) scale(1); }
+        }
+        .header-mascot-track {
+            position: absolute;
+            top: 2px;
+            left: 0;
+            right: 0;
+            height: 38px;
+            pointer-events: none;
+            z-index: 40;
+            overflow: visible;
+        }
+        .header-mascot-walker {
+            position: absolute;
+            top: 2px;
+            width: 36px;
+            height: 36px;
+            animation: mascotPatrol 18s ease-in-out infinite;
+            pointer-events: auto;
+            cursor: pointer;
+            filter: drop-shadow(0 3px 5px rgba(100, 116, 139, 0.22));
+            transition: top 0.2s ease;
+        }
+        .header-mascot-sprite {
+            width: 100%;
+            height: 100%;
+            animation: mascotBob 0.65s ease-in-out infinite;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .header-mascot-sprite.jumping {
+            animation: mascotJump 0.55s ease-out;
+        }
+        .corner-mascot {
+            position: absolute;
+            width: 48px;
+            height: 48px;
+            z-index: 25;
+            pointer-events: auto;
+            cursor: grab;
+            touch-action: none;
+            animation: mascotCornerPeek 3.2s ease-in-out infinite;
+            filter: drop-shadow(0 4px 8px rgba(139, 92, 246, 0.18));
+            transition: transform 0.2s ease;
+        }
+        .corner-mascot:active {
+            cursor: grabbing;
+            transform: scale(1.12);
+        }
+        .mascot-speech-bubble {
+            position: absolute;
+            top: 36px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.96);
+            color: #6d28d9;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 999px;
+            white-space: nowrap;
+            box-shadow: 0 4px 12px rgba(139, 92, 246, 0.2);
+            border: 1px solid #ede9fe;
+            pointer-events: none;
+            animation: fadeIn 0.25s ease-out;
+        }
+        /* Smooth view transition */
+        .tab-view {
+            animation: fadeIn 0.28s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Custom Range Slider */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 8px;
+            border-radius: 999px;
+            background: #e2e8f0;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #8b5cf6;
+            cursor: pointer;
+            box-shadow: 0 3px 8px rgba(139, 92, 246, 0.4);
+            border: 3px solid #ffffff;
+            transition: transform 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:active {
+            transform: scale(1.15);
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-violet-100 selection:text-violet-900">
+
+    <!-- ==================== STEP 1: GOOGLE ACCOUNT LOGIN SCREEN ==================== -->
+    <div id="loginScreen" class="fixed inset-0 z-[120] bg-gradient-to-br from-rose-50 via-violet-50 to-amber-50 flex flex-col items-center justify-center p-4 sm:p-6 overflow-y-auto">
+        <div class="w-full max-w-md bg-white/95 backdrop-blur-xl rounded-[2rem] shadow-2xl border border-white p-6 sm:p-8 space-y-6 my-auto">
+            <div class="text-center space-y-2.5">
+                <div class="w-16 h-16 mx-auto rounded-3xl bg-gradient-to-tr from-rose-400 via-violet-500 to-indigo-500 flex items-center justify-center shadow-lg shadow-violet-200/70">
+                    <i data-lucide="sparkles" class="w-8 h-8 text-white"></i>
+                </div>
+                <h1 class="text-2xl font-bold text-slate-800 tracking-tight">歡迎來到 Echoes ✨</h1>
+                <p class="text-xs sm:text-sm text-slate-500 leading-relaxed">把那些不好意思當面說的小心意，變成專屬於你們的秘密小手帳</p>
+            </div>
+
+            <!-- Google Sign-in Entry -->
+            <div id="googleLoginStep1" class="space-y-3">
+                <button id="googleLoginBtn" onclick="startGoogleSignIn()" class="w-full py-3.5 px-4 bg-white hover:bg-violet-50/60 border border-slate-200 rounded-2xl shadow-sm flex items-center justify-center gap-3 text-sm font-bold text-slate-700 transition active:scale-[0.98]">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24">
+                        <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+                        <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+                        <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+                        <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+                    </svg>
+                    <span>使用 Google 帳戶登入</span>
+                </button>
+                <div id="loginErrorMsg" class="hidden text-center text-[11px] text-rose-600 bg-rose-50 border border-rose-200 rounded-2xl p-2.5 space-y-1.5"></div>
+                <p class="text-[11px] text-center text-slate-400">登入後資料會自動保存在雲端，隨時可切換其他帳號</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== STEP 2: USER PROFILE SETUP SCREEN ==================== -->
+    <div id="profileSetupScreen" class="hidden fixed inset-0 z-[115] bg-gradient-to-br from-rose-50 via-violet-50 to-amber-50 flex flex-col items-center justify-center p-4 sm:p-6 overflow-y-auto">
+        <div class="w-full max-w-md bg-white/95 backdrop-blur-xl rounded-[2rem] shadow-2xl border border-white p-6 sm:p-8 space-y-5 my-auto">
+            <!-- Current Signed-in Google Account Banner -->
+            <div class="bg-violet-50/70 border border-violet-100 rounded-2xl p-3 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-8 h-8 rounded-full bg-white border border-violet-200 flex items-center justify-center shrink-0">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24">
+                            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+                            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+                            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+                            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-[10px] font-bold text-slate-400">目前登入的帳戶</p>
+                        <p id="setupAccountEmail" class="text-xs font-bold text-slate-800 truncate">user@gmail.com</p>
+                    </div>
+                </div>
+                <button onclick="switchGoogleAccount()" class="px-2.5 py-1.5 bg-white hover:bg-violet-50 text-violet-600 border border-violet-200 rounded-xl text-[11px] font-bold shrink-0 transition">
+                    換個帳戶
+                </button>
+            </div>
+
+            <div class="space-y-1">
+                <span class="inline-block text-[11px] font-bold text-violet-600 bg-violet-50 px-3 py-1 rounded-full">第 1 步 · 先認識一下你 ✨</span>
+                <h2 class="text-xl font-bold text-slate-800 pt-1">幫自己取個好聽的稱呼吧</h2>
+                <p class="text-xs text-slate-500">好朋友連上線後，會看到你設定的名字哦。</p>
+            </div>
+
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">大家平時怎麼叫你？（暱稱） <span class="text-rose-500">*</span></label>
+                    <input type="text" id="userNicknameInput" placeholder="例如：阿傑、小晴、Yuki" class="w-full bg-slate-50/80 border border-slate-200 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-violet-400">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">你的本名或全名（選填，方便好友確認）</label>
+                    <input type="text" id="userFullNameInput" placeholder="例如：陳俊傑" class="w-full bg-slate-50/80 border border-slate-200 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-violet-400">
+                </div>
+            </div>
+
+            <button onclick="saveUserProfile()" class="w-full py-3.5 bg-gradient-to-r from-violet-500 to-indigo-500 hover:from-violet-600 hover:to-indigo-600 text-white font-bold text-sm rounded-2xl shadow-lg shadow-violet-200/70 transition active:scale-[0.98]">
+                好囉！去跟好朋友連線 💌
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== STEP 3: FRIEND PAIRING CODE SCREEN ==================== -->
+    <div id="friendPairScreen" class="hidden fixed inset-0 z-[110] bg-gradient-to-br from-rose-50 via-violet-50 to-amber-50 flex flex-col items-center justify-center p-4 sm:p-6 overflow-y-auto">
+        <div class="w-full max-w-md bg-white/95 backdrop-blur-xl rounded-[2rem] shadow-2xl border border-white p-6 sm:p-8 space-y-5 my-auto">
+            <!-- Current Signed-in Google Account Banner -->
+            <div class="bg-violet-50/70 border border-violet-100 rounded-2xl p-3 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-8 h-8 rounded-full bg-white border border-violet-200 flex items-center justify-center shrink-0">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24">
+                            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+                            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+                            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+                            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-[10px] font-bold text-slate-400">目前登入的帳戶</p>
+                        <p id="pairAccountEmail" class="text-xs font-bold text-slate-800 truncate">user@gmail.com</p>
+                    </div>
+                </div>
+                <button onclick="switchGoogleAccount()" class="px-2.5 py-1.5 bg-white hover:bg-violet-50 text-violet-600 border border-violet-200 rounded-xl text-[11px] font-bold shrink-0 transition">
+                    換個帳戶
+                </button>
+            </div>
+
+            <div class="flex items-center justify-between">
+                <span class="inline-block text-[11px] font-bold text-violet-600 bg-violet-50 px-3 py-1 rounded-full">第 2 步 · 交換專屬暗號 💌</span>
+                <button id="cancelPairBtn" onclick="closePairScreen()" class="hidden text-xs font-bold text-slate-400 hover:text-slate-600">先回手帳</button>
+            </div>
+
+            <div>
+                <h2 class="text-xl font-bold text-slate-800">跟好朋友連上線吧！</h2>
+                <p class="text-xs text-slate-500 mt-1">把你的暗號傳給朋友，或是輸入對方的暗號，就能開啟你們的雙人小空間。</p>
+            </div>
+
+            <!-- My Invite Code Card -->
+            <div class="bg-gradient-to-r from-violet-50 to-rose-50 border border-violet-100 rounded-2xl p-4 space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-bold text-violet-700">我的專屬小暗號（傳給朋友）</span>
+                    <button onclick="copyMyInviteCode()" class="text-[11px] font-bold text-violet-600 hover:underline flex items-center gap-1">
+                        <i data-lucide="copy" class="w-3 h-3"></i> 複製暗號
+                    </button>
+                </div>
+                <div class="flex items-center justify-between bg-white px-3.5 py-2.5 rounded-xl border border-violet-100">
+                    <span id="myPersonalCodeDisplay" class="font-mono text-base font-bold tracking-widest text-slate-800">ECHO-8829</span>
+                    <span id="myProfileSummaryBadge" class="text-[11px] text-slate-500 font-medium">我</span>
+                </div>
+            </div>
+
+            <!-- Enter Friend's Code -->
+            <div class="space-y-3 pt-1">
+                <label class="block text-xs font-bold text-slate-700">輸入好朋友的專屬暗號：</label>
+                <div class="flex gap-2">
+                    <input type="text" id="friendCodeInput" placeholder="例如：ECHO-XXXX" class="flex-1 bg-slate-50/80 border border-slate-200 rounded-2xl px-4 py-3 text-sm font-mono uppercase focus:outline-none focus:ring-2 focus:ring-violet-400">
+                    <button id="pairSubmitBtn" onclick="pairNewFriendByCode()" class="px-5 py-3 bg-gradient-to-r from-violet-500 to-indigo-500 hover:from-violet-600 hover:to-indigo-600 text-white font-bold text-sm rounded-2xl shadow-md transition">
+                        連線
+                    </button>
+                </div>
+                <p class="text-[11px] text-slate-400">✨ 只要朋友也登入並設定好暱稱，輸入他的暗號就會立刻同步連線囉！</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Simulated Push Notification Banner (Stealth Mode) -->
+    <div id="pushBanner" class="fixed top-4 left-1/2 -translate-x-1/2 w-[92%] max-w-md z-50 hidden transition-all duration-300 transform -translate-y-4 opacity-0">
+        <div class="bg-slate-800/95 backdrop-blur-md text-white px-4 py-3.5 rounded-3xl shadow-2xl border border-slate-700/50 flex items-center gap-3">
+            <div class="w-9 h-9 rounded-2xl bg-violet-500/20 flex items-center justify-center shrink-0">
+                <i data-lucide="sparkles" class="w-4 h-4 text-violet-300"></i>
+            </div>
+            <div class="flex-1 min-w-0">
+                <p id="pushTitle" class="text-xs font-bold text-violet-300 tracking-wide">小手帳新提醒</p>
+                <p id="pushBody" class="text-xs text-slate-200 truncate mt-0.5">朋友剛剛更新了你們的小秘密 ✨</p>
+            </div>
+            <button onclick="hidePush()" class="text-slate-400 hover:text-white p-1">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Security Lock Screen Overlay -->
+    <div id="securityOverlay" class="fixed inset-0 z-50 bg-gradient-to-br from-rose-50 via-violet-50 to-indigo-50 backdrop-blur-xl hidden flex flex-col items-center justify-center p-6">
+        <div class="w-16 h-16 rounded-3xl bg-white shadow-md flex items-center justify-center mb-4 border border-violet-100">
+            <i data-lucide="lock" class="w-7 h-7 text-violet-500"></i>
+        </div>
+        <h2 class="text-lg font-bold text-slate-800">小手帳已上鎖 🔒</h2>
+        <p class="text-xs text-slate-500 mt-1 mb-6">輸入你設定的 4 位數 PIN 碼就能打開囉</p>
+        
+        <!-- PIN Dots -->
+        <div class="flex gap-3 mb-8" id="pinDots">
+            <div class="w-3.5 h-3.5 rounded-full border-2 border-violet-300 transition-colors"></div>
+            <div class="w-3.5 h-3.5 rounded-full border-2 border-violet-300 transition-colors"></div>
+            <div class="w-3.5 h-3.5 rounded-full border-2 border-violet-300 transition-colors"></div>
+            <div class="w-3.5 h-3.5 rounded-full border-2 border-violet-300 transition-colors"></div>
+        </div>
+
+        <!-- Number Pad -->
+        <div class="grid grid-cols-3 gap-4 max-w-[260px] w-full">
+            <button onclick="enterPin('1')" class="h-14 rounded-2xl bg-white/90 hover:bg-white shadow-sm text-lg font-bold text-slate-700 active:scale-95 transition">1</button>
+            <button onclick="enterPin('2')" class="h-14 rounded-2xl bg-white/90 hover:bg-white shadow-sm text-lg font-bold text-slate-700 active:scale-95 transition">2</button>
+            <button onclick="enterPin('3')" class="h-14 rounded-2xl bg-white/90 hover:bg-white shadow-sm text-lg font-bold text-slate-700 active:scale-95 transition">3</button>
+            <button onclick="enterPin('4')" class="h-14 rounded-2xl bg-white/90 hover:bg-white shadow-sm text-lg font-bold text-slate-700 active:scale-95 transition">4</button>
+            <button onclick="enterPin('5')" class="h-14 rounded-2xl bg-white/90 hover:bg-white shadow-sm text-lg font-bold text-slate-700 active:scale-95 transition">5</button>
+            <button onclick="enterPin('6')" class="h-14 rounded-2xl bg-white/90 hover:bg-white shadow-sm text-lg font-bold text-slate-700 active:scale-95 transition">6</button>
+            <button onclick="enterPin('7')" class="h-14 rounded-2xl bg-white/90 hover:bg-white shadow-sm text-lg font-bold text-slate-700 active:scale-95 transition">7</button>
+            <button onclick="enterPin('8')" class="h-14 rounded-2xl bg-white/90 hover:bg-white shadow-sm text-lg font-bold text-slate-700 active:scale-95 transition">8</button>
+            <button onclick="enterPin('9')" class="h-14 rounded-2xl bg-white/90 hover:bg-white shadow-sm text-lg font-bold text-slate-700 active:scale-95 transition">9</button>
+            <div></div>
+            <button onclick="enterPin('0')" class="h-14 rounded-2xl bg-white/90 hover:bg-white shadow-sm text-lg font-bold text-slate-700 active:scale-95 transition">0</button>
+            <button onclick="clearPin()" class="h-14 rounded-2xl bg-rose-50 hover:bg-rose-100 text-xs font-bold text-rose-600 active:scale-95 transition flex items-center justify-center">清除</button>
+        </div>
+        <p id="pinError" class="text-xs text-rose-500 mt-4 h-4 font-bold"></p>
+    </div>
+
+    <!-- Main Mobile App Container -->
+    <div id="appShell" class="app-shell">
+        <!-- Custom Per-Friend Background Layer -->
+        <div id="appBgLayer" class="app-bg-layer"></div>
+        <div id="appBgOverlay" class="app-bg-overlay"></div>
+
+        <div class="app-foreground">
+        <!-- Top Header & Friend Selector -->
+        <header class="bg-white/85 backdrop-blur-md sticky top-0 z-30 border-b border-violet-100/70 px-4 sm:px-6 lg:px-8 pt-4 pb-3 relative">
+            <!-- Walking Cartoon Mascot Track on White Header -->
+            <div class="header-mascot-track" aria-hidden="true">
+                <div id="headerMascotWalker" onclick="interactWithMascot()" class="header-mascot-walker" title="點我打招呼！">
+                    <div id="headerMascotSprite" class="header-mascot-sprite"></div>
+                    <div id="mascotSpeechBubble" class="mascot-speech-bubble hidden">哈囉！今天過得好嗎？✨</div>
+                </div>
+            </div>
+
+            <div class="content-container">
+            <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-9 h-9 rounded-2xl bg-gradient-to-tr from-rose-400 to-violet-500 flex items-center justify-center shadow-sm shrink-0">
+                        <i data-lucide="sparkles" class="w-4 h-4 text-white"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-800 leading-none truncate">Echoes · 我們的小手帳</h1>
+                        <p class="text-[11px] text-slate-500 mt-1 truncate">
+                            <span id="headerUserGreeting" class="font-bold text-violet-600">我</span> · 
+                            <span id="headerLoggedAccount" class="text-slate-400">未登入</span>
+                        </p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                    <!-- Add / Pair Friend Button -->
+                    <button onclick="openPairScreen()" class="px-2.5 py-1.5 rounded-2xl bg-violet-50 hover:bg-violet-100 text-violet-600 text-xs font-bold flex items-center gap-1 transition" title="加新朋友">
+                        <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
+                        <span class="hidden sm:inline">加好友</span>
+                    </button>
+                    <!-- Custom Theme & Cartoon Mascot Button -->
+                    <button onclick="openThemeModal()" class="px-2.5 py-1.5 rounded-2xl bg-amber-50 hover:bg-amber-100 text-amber-700 text-xs font-bold flex items-center gap-1 transition" title="換主題與卡通小夥伴">
+                        <i data-lucide="smile" class="w-3.5 h-3.5"></i>
+                        <span class="hidden sm:inline">卡通主題</span>
+                    </button>
+                    <!-- Quick Privacy Lock Button -->
+                    <button onclick="lockApp()" class="p-2 rounded-2xl bg-slate-100/80 hover:bg-slate-200/80 text-slate-600 transition" title="鎖起來">
+                        <i data-lucide="lock" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Friend Switcher Pills -->
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="friendPillsContainer">
+                <!-- Populated by JS -->
+            </div>
+            </div>
+        </header>
+
+        <!-- Main Scrollable Content Area -->
+        <main class="flex-1 overflow-y-auto px-4 sm:px-6 lg:px-8 pt-4 pb-28">
+            <div class="content-container space-y-4 sm:space-y-6">
+
+            <!-- Empty State when no real friend is paired yet -->
+            <div id="emptyFriendState" class="hidden bg-white/90 backdrop-blur-md rounded-3xl p-6 sm:p-10 shadow-sm border border-violet-100 text-center space-y-4">
+                <div class="w-16 h-16 mx-auto rounded-3xl bg-gradient-to-tr from-violet-100 to-rose-100 text-violet-600 flex items-center justify-center">
+                    <i data-lucide="heart-handshake" class="w-8 h-8"></i>
+                </div>
+                <div class="space-y-1.5 max-w-md mx-auto">
+                    <h2 class="text-base sm:text-lg font-bold text-slate-800">還沒有連上好朋友哦 🌱</h2>
+                    <p class="text-xs sm:text-sm text-slate-500 leading-relaxed">把你的專屬小暗號傳給好朋友，或者輸入對方的暗號，就能一起寫日記、放照片和偷偷說心裡話囉！</p>
+                </div>
+                <div class="bg-violet-50/70 border border-violet-100 rounded-2xl p-3.5 max-w-xs mx-auto flex items-center justify-between">
+                    <span class="text-xs text-slate-500">我的專屬暗號</span>
+                    <span id="emptyStateMyCode" class="font-mono text-sm font-bold text-violet-700">ECHO-XXXX</span>
+                </div>
+                <div class="flex flex-col sm:flex-row justify-center gap-2.5 pt-1">
+                    <button onclick="copyMyInviteCode()" class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-2xl transition">
+                        複製我的暗號
+                    </button>
+                    <button onclick="openPairScreen()" class="px-5 py-2.5 bg-gradient-to-r from-violet-500 to-indigo-500 hover:from-violet-600 hover:to-indigo-600 text-white text-xs font-bold rounded-2xl shadow-sm transition">
+                        輸入朋友暗號連線
+                    </button>
+                </div>
+            </div>
+
+            <!-- ==================== TAB 1: RELATION DASHBOARD ==================== -->
+            <section id="view-dashboard" class="tab-view grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
+                
+                <!-- Left Column on Desktop: Affinity Score & Trend Card -->
+                <div class="lg:col-span-6 bg-white/90 backdrop-blur-md rounded-3xl p-5 sm:p-6 shadow-sm border border-white space-y-4 relative overflow-visible">
+                    <!-- Draggable Cartoon Mascot on Card 1 -->
+                    <div id="cornerMascotCard1" onclick="interactWithMascot()" class="corner-mascot -top-4 -right-2" title="按住我可以拖曳移動位置！"></div>
+
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <span class="inline-flex items-center gap-1 text-[11px] font-bold text-violet-600 bg-violet-50 px-3 py-1 rounded-full">
+                                <i data-lucide="heart" class="w-3 h-3"></i> 今日默契溫度
+                            </span>
+                            <div class="flex items-center gap-2 mt-1.5">
+                                <h2 id="dashFriendName" class="text-lg sm:text-xl font-bold text-slate-800">好友</h2>
+                                <button onclick="openDeleteFriendModal()" class="px-2 py-0.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-500 text-[10px] font-bold flex items-center gap-0.5 transition" title="刪除這位好友">
+                                    <i data-lucide="user-minus" class="w-3 h-3"></i> 刪除朋友
+                                </button>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="flex items-baseline justify-end gap-1">
+                                <span id="dashScore" class="text-2xl sm:text-3xl font-bold text-violet-600 tracking-tight">80 ~ 90</span>
+                                <span class="text-xs text-slate-400 font-bold">分</span>
+                            </div>
+                            <span id="dashDelta" class="text-[11px] font-bold text-emerald-500 flex items-center justify-end gap-0.5 mt-0.5">
+                                <i data-lucide="shield" class="w-3 h-3"></i> 模糊區間保護中
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Mutual Consent Gate for Exact Score -->
+                    <div class="bg-violet-50/70 border border-violet-100 rounded-2xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div class="space-y-0.5">
+                            <p id="scoreConsentStatusLabel" class="text-xs font-bold text-violet-900">🔒 雙方同意後才顯示真實精準數字</p>
+                            <p id="scoreConsentSubLabel" class="text-[10px] text-violet-600/80">目前僅顯示大約區間範圍，減輕數字壓力</p>
+                        </div>
+                        <button id="toggleScoreConsentBtn" onclick="toggleMyScoreConsent()" class="px-3 py-1.5 bg-white hover:bg-violet-100/70 text-violet-700 border border-violet-200 rounded-xl text-[11px] font-bold shrink-0 transition">
+                            同意公開真實數字
+                        </button>
+                    </div>
+
+                    <!-- Time Range Switcher & SVG Smooth Line Chart -->
+                    <div class="pt-1">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-[11px] font-medium text-slate-400">最近相處心情曲線</span>
+                            <div class="inline-flex bg-slate-100/80 p-0.5 rounded-xl text-[11px] font-bold">
+                                <button id="btnRange7" onclick="setTrendRange(7)" class="px-2.5 py-1 rounded-lg bg-white text-violet-600 shadow-xs transition">近 7 天</button>
+                                <button id="btnRange30" onclick="setTrendRange(30)" class="px-2.5 py-1 rounded-lg text-slate-500 hover:text-slate-700 transition">近 30 天</button>
+                            </div>
+                        </div>
+                        <div class="w-full h-36 bg-gradient-to-b from-violet-50/50 to-rose-50/30 rounded-2xl p-2 border border-violet-100/60 relative" id="chartContainer">
+                            <!-- SVG Chart injected here -->
+                        </div>
+                    </div>
+
+                    <!-- Quick Daily Check-in Slider -->
+                    <div class="pt-3 border-t border-slate-100">
+                        <div class="flex justify-between items-center mb-2">
+                            <label class="text-xs font-bold text-slate-700">你今天覺得跟他的相處氣氛幾分？</label>
+                            <span id="myRatingValue" class="text-xs font-bold text-violet-600 bg-violet-50 px-2.5 py-0.5 rounded-full">88 分</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <input type="range" id="dailyScoreSlider" min="40" max="100" value="88" class="flex-1" oninput="updateSliderLabel(this.value)">
+                            <button onclick="saveDailyRating()" class="px-4 py-2 bg-gradient-to-r from-violet-500 to-indigo-500 hover:from-violet-600 hover:to-indigo-600 text-white text-xs font-bold rounded-2xl transition shrink-0 shadow-xs">
+                                記下來
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column on Desktop: Mutual Free-Text Relationship Positioning -->
+                <div class="lg:col-span-6 bg-white/90 backdrop-blur-md rounded-3xl p-5 sm:p-6 shadow-sm border border-white space-y-4 relative overflow-visible">
+                    <!-- Draggable Cartoon Mascot on Card 2 -->
+                    <div id="cornerMascotCard2" onclick="interactWithMascot()" class="corner-mascot -bottom-3 -right-2" title="按住我可以拖曳移動位置！"></div>
+
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-sm sm:text-base font-bold text-slate-800 flex items-center gap-1.5">
+                                <span>🧸 我們眼中的彼此</span>
+                            </h3>
+                            <p class="text-[11px] text-slate-400 mt-0.5">寫下你心裡最真實的想法，沒有標準答案，只有真心話</p>
+                        </div>
+                        <span id="positionSavedBadge" class="text-[11px] font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full hidden">已同步 ✨</span>
+                    </div>
+
+                    <!-- My Own Free-Text Input for This Friend -->
+                    <div class="bg-violet-50/50 rounded-2xl p-4 border border-violet-100/80 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-violet-700">✏️ 我想對這段友誼說（或心裡的定位）：</span>
+                        </div>
+                        <textarea id="myRelationshipText" rows="3" placeholder="例如：雖然不常見面，但每次聊天都覺得很放鬆，是能夠放心分享心事的好朋友..." class="w-full bg-white/95 border border-violet-200/80 rounded-2xl p-3 text-xs sm:text-sm text-slate-700 leading-relaxed focus:outline-none focus:ring-2 focus:ring-violet-400 resize-none"></textarea>
+                        <div class="flex justify-between items-center">
+                            <span class="text-[11px] text-slate-400">送出後對方就能看到你的真心話囉</span>
+                            <button onclick="saveMyRelationshipText()" class="px-4 py-1.5 bg-gradient-to-r from-violet-500 to-indigo-500 hover:from-violet-600 hover:to-indigo-600 text-white text-xs font-bold rounded-2xl transition shadow-xs">
+                                寫好了
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Friend's Real-Time Synced Positioning Text -->
+                    <div class="bg-rose-50/50 rounded-2xl p-4 border border-rose-100/80 space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-rose-600 flex items-center gap-1">
+                                <i data-lucide="heart" class="w-3.5 h-3.5"></i> 對方眼裡的你（即時同步）：
+                            </span>
+                            <span id="friendPositionUpdatedTime" class="text-[10px] text-rose-400 font-medium">同步中</span>
+                        </div>
+                        <p id="friendRelationshipTextDisplay" class="text-xs sm:text-sm text-slate-700 leading-relaxed bg-white/90 p-3.5 rounded-2xl border border-rose-100 min-h-[60px]">
+                            對方還在思考怎麼形容你呢，稍等一下吧 💭
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== TAB 2: BLIND SPOT & HONEST FEEDBACK ==================== -->
+            <section id="view-blindspot" class="tab-view hidden grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
+                <!-- Left Column: Honest Mode Toggle + Blind Spot Cards -->
+                <div class="lg:col-span-7 space-y-4">
+                <div class="bg-gradient-to-r from-amber-50/90 to-orange-50/80 border border-amber-200/60 rounded-3xl p-4 sm:p-5 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+                            <i data-lucide="sun" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xs sm:text-sm font-bold text-amber-900">坦白小紙條模式 ☀️</h3>
+                            <p class="text-[11px] text-amber-700/80 mt-0.5">開啟後可以看到彼此溫柔的小提醒，不怕傷感情</p>
+                        </div>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                        <input type="checkbox" id="honestModeToggle" class="sr-only peer" checked onchange="toggleHonestMode()">
+                        <div class="w-11 h-6 bg-amber-200/70 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-500"></div>
+                    </label>
+                </div>
+
+                <!-- Blind Spot Insights Container -->
+                <div id="blindSpotContent" class="space-y-3">
+                    <!-- Populated dynamically by JS -->
+                </div>
+                </div>
+
+                <!-- Right Column: Anonymous Gentle Suggestion Box -->
+                <div class="lg:col-span-5 bg-white/90 backdrop-blur-md rounded-3xl p-5 sm:p-6 shadow-sm border border-white space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm sm:text-base font-bold text-slate-800 flex items-center gap-1.5">
+                            <span>📮 投遞溫柔小紙條</span>
+                        </h3>
+                        <button onclick="polishFeedbackText()" class="px-2.5 py-1 bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200/70 rounded-xl text-[11px] font-bold flex items-center gap-1 transition">
+                            <i data-lucide="wand-2" class="w-3 h-3"></i> 修飾字眼
+                        </button>
+                    </div>
+                    <p class="text-xs text-slate-500">有些小在意不好意思直接開口？寫下來或點「修飾字眼」，我們幫你用最暖心的方式轉達。</p>
+                    <textarea id="feedbackInput" rows="4" placeholder="例如：你最近都沒回我訊息，是不是不想理我了..." class="w-full bg-slate-50/80 border border-slate-200 rounded-2xl p-3.5 text-xs sm:text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-violet-400 resize-none"></textarea>
+                    <button onclick="submitAnonymousFeedback()" class="w-full py-3 bg-gradient-to-r from-violet-500 to-indigo-500 hover:from-violet-600 hover:to-indigo-600 text-white text-xs sm:text-sm font-bold rounded-2xl transition flex items-center justify-center gap-1.5 shadow-sm">
+                        <i data-lucide="send" class="w-3.5 h-3.5"></i> 放進小信箱
+                    </button>
+                </div>
+            </section>
+
+            <!-- ==================== TAB 3: MUTUAL UNLOCK COMMUNICATION ==================== -->
+            <section id="view-mediation" class="tab-view hidden grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
+                <!-- Left Column: Mutual Consent Status Card -->
+                <div class="lg:col-span-5 bg-white/90 backdrop-blur-md rounded-3xl p-5 sm:p-6 shadow-sm border border-white space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <span class="text-[11px] font-bold text-violet-600 bg-violet-50 px-3 py-1 rounded-full">💬 悄悄話小房間</span>
+                            <h3 class="text-base sm:text-lg font-bold text-slate-800 mt-2">雙方都點頭就開啟聊天</h3>
+                        </div>
+                        <div class="w-11 h-11 rounded-2xl bg-violet-50 text-violet-500 flex items-center justify-center shrink-0">
+                            <i data-lucide="message-circle-heart" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <p class="text-xs text-slate-500 leading-relaxed">
+                        不用擔心打擾到對方！只有當你和對方都按下「想聊聊」，這個專屬小房間才會打開哦。
+                    </p>
+
+                    <!-- Two-sided Consent Status -->
+                    <div class="grid grid-cols-2 gap-3 pt-1">
+                        <div id="myConsentBox" class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/80 text-center space-y-1">
+                            <p class="text-[11px] text-slate-400 font-medium">我的狀態</p>
+                            <p id="myConsentStatusText" class="text-xs font-bold text-slate-700">還沒點開啟</p>
+                        </div>
+                        <div id="friendConsentBox" class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/80 text-center space-y-1">
+                            <p class="text-[11px] text-slate-400 font-medium">對方狀態</p>
+                            <p id="friendConsentStatusText" class="text-xs font-bold text-slate-700">等待中</p>
+                        </div>
+                    </div>
+
+                    <!-- Action Button -->
+                    <button id="toggleConsentBtn" onclick="toggleMyCommunicationConsent()" class="w-full py-3 bg-gradient-to-r from-violet-500 to-indigo-500 hover:from-violet-600 hover:to-indigo-600 text-white text-xs sm:text-sm font-bold rounded-2xl transition flex items-center justify-center gap-1.5 shadow-sm">
+                        <i data-lucide="sparkles" class="w-4 h-4"></i> 我準備好跟對方聊聊了
+                    </button>
+                </div>
+
+                <!-- Right Column: Locked vs Unlocked Chat Room -->
+                <div class="lg:col-span-7">
+                <div id="mediationLockedBox" class="bg-white/80 backdrop-blur-md rounded-3xl p-6 sm:p-10 border border-dashed border-violet-200 text-center space-y-2.5">
+                    <div class="w-12 h-12 rounded-2xl bg-violet-50 text-violet-400 flex items-center justify-center mx-auto">
+                        <i data-lucide="lock" class="w-5 h-5"></i>
+                    </div>
+                    <h4 class="text-xs sm:text-sm font-bold text-slate-700">悄悄話小房間還在休息中 🌙</h4>
+                    <p id="mediationLockHint" class="text-xs text-slate-400 max-w-xs mx-auto">等你和對方都按下「想聊聊」之後，這裡就會變成你們的專屬對話空間！</p>
+                </div>
+
+                <div id="mediationUnlockedBox" class="hidden bg-white/90 backdrop-blur-md rounded-3xl p-5 sm:p-6 shadow-sm border border-violet-100 space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                        <span class="text-xs sm:text-sm font-bold text-emerald-600 flex items-center gap-1.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span> 小房間已開啟，放心聊天吧 ✨
+                        </span>
+                        <button onclick="sendGentleIcebreaker()" class="text-[11px] font-bold text-violet-600 bg-violet-50 hover:bg-violet-100 px-3 py-1 rounded-full transition">
+                            + 傳個小問候
+                        </button>
+                    </div>
+
+                    <!-- Chat Messages -->
+                    <div id="chatMessages" class="space-y-3 max-h-72 sm:max-h-96 overflow-y-auto pr-1">
+                        <!-- Messages injected by JS -->
+                    </div>
+
+                    <!-- Message Input -->
+                    <div class="space-y-2 pt-1">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[10px] text-slate-400">擔心語氣太直白？先按右側魔法棒潤飾一下 ✨</span>
+                            <button onclick="polishMediationText()" class="px-2.5 py-1 bg-violet-50 hover:bg-violet-100 text-violet-700 rounded-xl text-[11px] font-bold flex items-center gap-1 transition">
+                                <i data-lucide="wand-2" class="w-3 h-3"></i> 修飾字眼
+                            </button>
+                        </div>
+                        <div class="flex gap-2">
+                            <input type="text" id="mediationInput" placeholder="輸入你想說的悄悄話..." class="flex-1 bg-slate-50/80 border border-slate-200 rounded-2xl px-4 py-2.5 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-violet-400">
+                            <button onclick="sendMediationMessage()" class="px-4 py-2.5 bg-gradient-to-r from-violet-500 to-indigo-500 hover:from-violet-600 hover:to-indigo-600 text-white text-xs sm:text-sm font-bold rounded-2xl transition shrink-0 shadow-xs">
+                                送出
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                </div>
+            </section>
+
+            <!-- ==================== TAB 4: SHARED & PRIVATE PHOTO ALBUM ==================== -->
+            <section id="view-memories" class="tab-view hidden space-y-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 class="text-sm sm:text-base font-bold text-slate-800">📸 我們的回憶拍立得</h3>
+                        <p class="text-[11px] text-slate-400">可以選擇「一起看」或「偷偷自己收藏」哦</p>
+                    </div>
+                    <button onclick="openAddPhotoModal()" class="px-3.5 py-2 bg-gradient-to-r from-violet-500 to-indigo-500 hover:from-violet-600 hover:to-indigo-600 text-white text-xs font-bold rounded-2xl flex items-center gap-1 shadow-xs transition">
+                        <i data-lucide="camera" class="w-3.5 h-3.5"></i> 放新照片
+                    </button>
+                </div>
+
+                <!-- Visibility Filter Tabs -->
+                <div class="grid grid-cols-2 bg-white/80 p-1 rounded-2xl text-xs font-bold max-w-md border border-violet-100/60">
+                    <button id="btnFilterShared" onclick="setPhotoFilter('shared')" class="py-2 rounded-xl bg-violet-500 text-white shadow-xs transition flex items-center justify-center gap-1.5">
+                        <i data-lucide="users" class="w-3.5 h-3.5"></i> 雙方一起看
+                    </button>
+                    <button id="btnFilterPrivate" onclick="setPhotoFilter('private')" class="py-2 rounded-xl text-slate-500 hover:text-slate-700 transition flex items-center justify-center gap-1.5">
+                        <i data-lucide="lock" class="w-3.5 h-3.5"></i> 只有我看得見
+                    </button>
+                </div>
+
+                <!-- Photo Grid (Responsive 2 cols on mobile, 3 on tablet, 4 on desktop) -->
+                <div id="photoGalleryGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+                    <!-- Populated by JS -->
+                </div>
+            </section>
+
+            <!-- ==================== TAB 4.5: PERSONAL DIARY SPACE ==================== -->
+            <section id="view-personal" class="tab-view hidden grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
+                <!-- Left Column: Write / Photo / Draw Diary Composer -->
+                <div class="lg:col-span-5 bg-white/90 backdrop-blur-md rounded-3xl p-5 sm:p-6 shadow-sm border border-white space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <span class="text-[11px] font-bold text-rose-600 bg-rose-50 px-3 py-1 rounded-full">🌷 專屬個人秘密花園</span>
+                            <h3 class="text-base sm:text-lg font-bold text-slate-800 mt-1.5">寫下今天的自己</h3>
+                        </div>
+                        <span class="text-[11px] text-slate-400">僅自己可見 🔒</span>
+                    </div>
+
+                    <!-- Mode Selector: Text / Photo / Drawing -->
+                    <div class="grid grid-cols-3 bg-slate-100/80 p-1 rounded-2xl text-xs font-bold">
+                        <button id="diaryModeTextBtn" onclick="setDiaryEntryMode('text')" class="py-2 rounded-xl bg-white text-violet-600 shadow-xs transition">✍️ 寫日記</button>
+                        <button id="diaryModePhotoBtn" onclick="setDiaryEntryMode('photo')" class="py-2 rounded-xl text-slate-500 hover:text-slate-700 transition">📷 拍照片</button>
+                        <button id="diaryModeDrawBtn" onclick="setDiaryEntryMode('draw')" class="py-2 rounded-xl text-slate-500 hover:text-slate-700 transition">🎨 手繪畫</button>
+                    </div>
+
+                    <!-- Guided Diary Templates -->
+                    <div class="space-y-1.5">
+                        <span class="text-[11px] font-bold text-slate-500">✨ 沒靈感？點一下套用日記提問模板：</span>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button onclick="applyDiaryTemplate('daily3')" class="px-2.5 py-1 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200/70 text-[11px] font-bold transition">☀️ 今日三件小事</button>
+                            <button onclick="applyDiaryTemplate('gratitude')" class="px-2.5 py-1 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200/70 text-[11px] font-bold transition">🌷 感恩與小確幸</button>
+                            <button onclick="applyDiaryTemplate('mood')" class="px-2.5 py-1 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200/70 text-[11px] font-bold transition">🌙 情緒樹洞提問</button>
+                            <button onclick="applyDiaryTemplate('friend')" class="px-2.5 py-1 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200/70 text-[11px] font-bold transition">💌 想對朋友說的話</button>
+                        </div>
+                    </div>
+
+                    <!-- Text Input Area -->
+                    <div class="space-y-2">
+                        <textarea id="diaryTextInput" rows="5" placeholder="今天發生了什麼開心或想記錄的小事呢？寫在這裡吧..." class="w-full bg-slate-50/80 border border-slate-200 rounded-2xl p-3.5 text-xs sm:text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-violet-400 resize-none"></textarea>
+                    </div>
+
+                    <!-- Optional Illustration Toggle (When text-only) -->
+                    <div id="diaryIllustrationOptionBox" class="bg-violet-50/70 border border-violet-100 rounded-2xl p-3 flex items-center justify-between gap-2">
+                        <div>
+                            <p class="text-xs font-bold text-violet-900">🎨 依日記情境在旁邊畫上小插圖</p>
+                            <p class="text-[10px] text-violet-600/80">例如寫到晴天會在旁邊畫顆小太陽，關閉則保留純文字</p>
+                        </div>
+                        <label class="inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="diaryAutoIllustToggle" checked class="w-4 h-4 accent-violet-600 rounded cursor-pointer">
+                        </label>
+                    </div>
+
+                    <!-- Photo Upload Area (Shown in Photo Mode) -->
+                    <div id="diaryPhotoBox" class="hidden space-y-2">
+                        <input type="file" id="diaryPhotoFileInput" accept="image/*" onchange="handleDiaryPhotoSelect(this)" class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3.5 file:rounded-2xl file:border-0 file:text-xs file:font-bold file:bg-violet-50 file:text-violet-700 hover:file:bg-violet-100 cursor-pointer">
+                        <div id="diaryPhotoPreviewWrap" class="hidden w-full h-40 rounded-2xl overflow-hidden border border-slate-200">
+                            <img id="diaryPhotoPreviewImg" src="" alt="日記照片預覽" class="w-full h-full object-cover">
+                        </div>
+                    </div>
+
+                    <!-- Hand-Drawing Canvas Area (Shown in Draw Mode) -->
+                    <div id="diaryDrawBox" class="hidden space-y-2">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-1.5">
+                                <button onclick="setDiaryBrushColor('#334155')" class="w-5 h-5 rounded-full bg-slate-700 border-2 border-white shadow-xs"></button>
+                                <button onclick="setDiaryBrushColor('#8b5cf6')" class="w-5 h-5 rounded-full bg-violet-500 border-2 border-white shadow-xs"></button>
+                                <button onclick="setDiaryBrushColor('#f43f5e')" class="w-5 h-5 rounded-full bg-rose-500 border-2 border-white shadow-xs"></button>
+                                <button onclick="setDiaryBrushColor('#f59e0b')" class="w-5 h-5 rounded-full bg-amber-400 border-2 border-white shadow-xs"></button>
+                                <button onclick="setDiaryBrushColor('#10b981')" class="w-5 h-5 rounded-full bg-emerald-500 border-2 border-white shadow-xs"></button>
+                            </div>
+                            <button onclick="clearDiaryCanvas()" class="text-[11px] font-bold text-slate-500 hover:text-rose-500">清空畫布</button>
+                        </div>
+                        <div class="w-full h-44 bg-amber-50/40 rounded-2xl border border-violet-200/80 overflow-hidden relative">
+                            <canvas id="diaryDrawingCanvas" class="w-full h-full touch-none cursor-crosshair"></canvas>
+                        </div>
+                    </div>
+
+                    <button onclick="savePersonalDiaryEntry()" class="w-full py-3 bg-gradient-to-r from-rose-400 via-violet-500 to-indigo-500 hover:opacity-95 text-white text-xs sm:text-sm font-bold rounded-2xl shadow-sm transition">
+                        收進我的秘密日記本 ✨
+                    </button>
+                </div>
+
+                <!-- Right Column: Personal Diary Timeline -->
+                <div class="lg:col-span-7 space-y-3">
+                    <div class="flex items-center justify-between px-1">
+                        <h4 class="text-sm font-bold text-slate-800">📖 我的心情足跡</h4>
+                        <span id="diaryCountBadge" class="text-[11px] font-bold text-violet-600 bg-violet-50 px-2.5 py-0.5 rounded-full">0 篇日記</span>
+                    </div>
+                    <div id="personalDiaryList" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== TAB 5: SECURITY & ACCOUNT SETTINGS ==================== -->
+            <section id="view-security" class="tab-view hidden grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
+                <!-- Left Column: Account & Personal Profile Card -->
+                <div class="lg:col-span-6 bg-white/90 backdrop-blur-md rounded-3xl p-5 sm:p-6 shadow-sm border border-white space-y-4">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-10 h-10 rounded-2xl bg-violet-50 text-violet-500 flex items-center justify-center">
+                            <i data-lucide="smile" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-sm sm:text-base font-bold text-slate-800">我的小檔案與帳號</h3>
+                            <p class="text-[11px] text-slate-400">隨時可以更新暱稱或切換其他 Google 帳號</p>
+                        </div>
+                    </div>
+
+                    <!-- Current Google Account Display + Switch Button -->
+                    <div class="bg-violet-50/70 border border-violet-100 rounded-2xl p-3.5 flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <div class="w-8 h-8 rounded-full bg-white border border-violet-200 flex items-center justify-center shrink-0">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24">
+                                    <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+                                    <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+                                    <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+                                    <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+                                </svg>
+                            </div>
+                            <div class="min-w-0">
+                                <p class="text-[10px] font-bold text-slate-400">目前登入的 Google 帳戶</p>
+                                <p id="securityCurrentEmail" class="text-xs font-bold text-slate-800 truncate">未登入</p>
+                            </div>
+                        </div>
+                        <button onclick="switchGoogleAccount()" class="px-3 py-1.5 bg-white hover:bg-violet-50 text-violet-600 border border-violet-200 rounded-xl text-[11px] font-bold shrink-0 transition">
+                            切換帳戶
+                        </button>
+                    </div>
+
+                    <div class="bg-slate-50/80 rounded-2xl p-3.5 border border-slate-100 space-y-2 text-xs">
+                        <div class="flex justify-between">
+                            <span class="text-slate-400">我的暱稱與全名</span>
+                            <span id="securityProfileName" class="font-bold text-slate-700">--</span>
+                        </div>
+                        <div class="flex justify-between items-center pt-1.5 border-t border-slate-200/60">
+                            <span class="text-slate-400">我的專屬暗號</span>
+                            <button onclick="copyMyInviteCode()" id="securityInviteCode" class="font-mono font-bold text-violet-600 hover:underline">ECHO-8829</button>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-2">
+                        <button onclick="openEditProfileScreen()" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-2xl transition">
+                            修改我的稱呼
+                        </button>
+                        <button onclick="openPairScreen()" class="flex-1 py-2.5 bg-violet-50 hover:bg-violet-100 text-violet-600 text-xs font-bold rounded-2xl transition">
+                            + 加新朋友
+                        </button>
+                    </div>
+                    <div id="securityDeleteFriendRow" class="hidden pt-2 border-t border-slate-100 flex items-center justify-between">
+                        <div class="min-w-0">
+                            <p class="text-xs font-bold text-slate-700 truncate">管理目前好友：<span id="securityCurrentFriendName" class="text-violet-600">--</span></p>
+                            <p class="text-[10px] text-slate-400">解除連線後將移除雙方的雙人小空間</p>
+                        </div>
+                        <button onclick="openDeleteFriendModal()" class="px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold rounded-2xl transition shrink-0 flex items-center gap-1">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> 刪除朋友
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right Column: Privacy, PIN Lock & Stealth Push Settings -->
+                <div class="lg:col-span-6 bg-white/90 backdrop-blur-md rounded-3xl p-5 sm:p-6 shadow-sm border border-white space-y-4">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-10 h-10 rounded-2xl bg-rose-50 text-rose-500 flex items-center justify-center">
+                            <i data-lucide="shield-check" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-sm sm:text-base font-bold text-slate-800">隱私鎖定與低調通知</h3>
+                            <p class="text-[11px] text-slate-400">保護你的秘密日記與雙人悄悄話</p>
+                        </div>
+                    </div>
+
+                    <!-- Custom 4-Digit PIN Setup -->
+                    <div class="bg-slate-50/80 rounded-2xl p-4 border border-slate-100 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-xs font-bold text-slate-700">4 位數 PIN 碼密碼鎖</p>
+                                <p class="text-[11px] text-slate-400 mt-0.5">目前狀態：<span id="currentPinHintDisplay" class="font-bold text-slate-500">未開啟</span></p>
+                            </div>
+                            <button id="lockAppActionBtn" onclick="lockApp()" class="px-3.5 py-1.5 bg-slate-100 text-slate-400 text-xs font-bold rounded-2xl transition">
+                                未開啟
+                            </button>
+                        </div>
+                        <div class="flex gap-2">
+                            <input type="password" inputmode="numeric" maxlength="4" id="newCustomPinInput" placeholder="輸入 4 位數字設定 PIN 碼" class="flex-1 bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-violet-400">
+                            <button onclick="saveCustomPin()" class="px-3.5 py-2 bg-violet-500 hover:bg-violet-600 text-white text-xs font-bold rounded-xl transition shrink-0">
+                                設定 PIN 碼
+                            </button>
+                            <button id="disablePinBtn" onclick="disableCustomPin()" class="hidden px-3 py-2 bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold rounded-xl transition shrink-0">
+                                關閉
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Stealth Push Toggle -->
+                    <div class="bg-slate-50/80 rounded-2xl p-3.5 border border-slate-100 flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-bold text-slate-700">低調通知模式</p>
+                            <p class="text-[10px] text-slate-400 mt-0.5">鎖屏提醒時隱藏具體內容與好友名字</p>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" checked class="sr-only peer" onchange="toggleStealthPush(this.checked)">
+                            <div class="w-10 h-5 bg-slate-200 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-violet-500"></div>
+                        </label>
+                    </div>
+
+                    <div class="flex items-center justify-between text-[11px] text-slate-400 pt-1">
+                        <span>目前裝置：<strong id="currentDeviceNameLabel" class="text-slate-600">檢測中...</strong></span>
+                        <button onclick="logoutDevice()" class="text-rose-500 font-bold hover:underline">登出目前帳號</button>
+                    </div>
+                </div>
+            </section>
+            </div>
+        </main>
+
+        <!-- Bottom Floating Navigation Bar -->
+        <nav class="fixed bottom-0 left-0 right-0 z-30 bg-white/90 backdrop-blur-lg border-t border-violet-100/80 px-2 py-2 shadow-[0_-4px_20px_rgba(139,92,246,0.06)]">
+            <div class="max-w-xl mx-auto grid grid-cols-6 gap-1 text-center">
+                <button id="nav-dashboard" onclick="switchTab('dashboard')" class="nav-item text-violet-600 flex flex-col items-center justify-center py-1 rounded-2xl transition">
+                    <i data-lucide="heart" class="w-4 h-4 mb-0.5"></i>
+                    <span class="text-[10px] font-bold">默契定位</span>
+                </button>
+                <button id="nav-blindspot" onclick="switchTab('blindspot')" class="nav-item text-slate-400 hover:text-violet-500 flex flex-col items-center justify-center py-1 rounded-2xl transition">
+                    <i data-lucide="sun" class="w-4 h-4 mb-0.5"></i>
+                    <span class="text-[10px] font-bold">小紙條</span>
+                </button>
+                <button id="nav-mediation" onclick="switchTab('mediation')" class="nav-item text-slate-400 hover:text-violet-500 flex flex-col items-center justify-center py-1 rounded-2xl transition">
+                    <i data-lucide="message-circle-heart" class="w-4 h-4 mb-0.5"></i>
+                    <span class="text-[10px] font-bold">悄悄話</span>
+                </button>
+                <button id="nav-memories" onclick="switchTab('memories')" class="nav-item text-slate-400 hover:text-violet-500 flex flex-col items-center justify-center py-1 rounded-2xl transition">
+                    <i data-lucide="camera" class="w-4 h-4 mb-0.5"></i>
+                    <span class="text-[10px] font-bold">拍立得</span>
+                </button>
+                <button id="nav-personal" onclick="switchTab('personal')" class="nav-item text-slate-400 hover:text-violet-500 flex flex-col items-center justify-center py-1 rounded-2xl transition">
+                    <i data-lucide="book-heart" class="w-4 h-4 mb-0.5"></i>
+                    <span class="text-[10px] font-bold">個人空間</span>
+                </button>
+                <button id="nav-security" onclick="switchTab('security')" class="nav-item text-slate-400 hover:text-violet-500 flex flex-col items-center justify-center py-1 rounded-2xl transition">
+                    <i data-lucide="settings" class="w-4 h-4 mb-0.5"></i>
+                    <span class="text-[10px] font-bold">我的設定</span>
+                </button>
+            </div>
+        </nav>
+
+        <!-- Theme & Cartoon Mascot Customization Modal -->
+        <div id="themeModal" class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs hidden flex items-end sm:items-center justify-center p-4">
+            <div class="bg-white/95 backdrop-blur-xl w-full max-w-md max-h-[88vh] overflow-y-auto rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4 animate-fadeIn border border-white">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-sm sm:text-base font-bold text-slate-800">🎨 手帳主題與卡通小夥伴</h3>
+                    <button onclick="closeThemeModal()" class="text-slate-400 hover:text-slate-600 p-1">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <!-- Built-in Cartoon Mascot Picker -->
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between">
+                        <label class="text-xs font-bold text-slate-700">選擇陪伴你的卡通小精靈：</label>
+                        <span id="currentMascotNameBadge" class="text-[11px] font-bold text-violet-600 bg-violet-50 px-2.5 py-0.5 rounded-full">藍星精靈</span>
+                    </div>
+                    <div class="grid grid-cols-5 gap-2">
+                        <button onclick="selectCartoonMascot('stitch', '藍星精靈')" class="p-2 rounded-2xl bg-blue-50/80 hover:bg-blue-100 border border-blue-200/70 flex flex-col items-center gap-1 transition">
+                            <span class="text-lg">💙</span>
+                            <span class="text-[10px] font-bold text-slate-700">藍星</span>
+                        </button>
+                        <button onclick="selectCartoonMascot('bunny', '軟萌小兔')" class="p-2 rounded-2xl bg-pink-50/80 hover:bg-pink-100 border border-pink-200/70 flex flex-col items-center gap-1 transition">
+                            <span class="text-lg">🐰</span>
+                            <span class="text-[10px] font-bold text-slate-700">小兔</span>
+                        </button>
+                        <button onclick="selectCartoonMascot('panda', '圓滾熊貓')" class="p-2 rounded-2xl bg-slate-100/80 hover:bg-slate-200 border border-slate-200 flex flex-col items-center gap-1 transition">
+                            <span class="text-lg">🐼</span>
+                            <span class="text-[10px] font-bold text-slate-700">熊貓</span>
+                        </button>
+                        <button onclick="selectCartoonMascot('dino', '小恐龍')" class="p-2 rounded-2xl bg-emerald-50/80 hover:bg-emerald-100 border border-emerald-200/70 flex flex-col items-center gap-1 transition">
+                            <span class="text-lg">🦖</span>
+                            <span class="text-[10px] font-bold text-slate-700">恐龍</span>
+                        </button>
+                        <button onclick="selectCartoonMascot('seal', '海豹寶寶')" class="p-2 rounded-2xl bg-cyan-50/80 hover:bg-cyan-100 border border-cyan-200/70 flex flex-col items-center gap-1 transition">
+                            <span class="text-lg">🦭</span>
+                            <span class="text-[10px] font-bold text-slate-700">海豹</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Upload Custom Cartoon Character + Auto Remove Background Toggle -->
+                <div class="bg-amber-50/60 border border-amber-200/60 rounded-2xl p-3.5 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <label class="text-xs font-bold text-amber-900">上傳自訂卡通人物圖片：</label>
+                        <label class="inline-flex items-center gap-1.5 cursor-pointer text-[11px] font-bold text-amber-800">
+                            <input type="checkbox" id="mascotRemoveBgToggle" checked onchange="toggleMascotBgRemoval(this.checked)" class="w-3.5 h-3.5 accent-violet-600 rounded">
+                            <span>自動去除純色背景</span>
+                        </label>
+                    </div>
+                    <input type="file" id="mascotImageFileInput" accept="image/*" onchange="handleMascotImageUpload(this)" class="block w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-amber-100 file:text-amber-800 hover:file:bg-amber-200 cursor-pointer">
+                </div>
+
+                <!-- Mascot Position & Size Controls -->
+                <div class="bg-violet-50/50 border border-violet-100 rounded-2xl p-3.5 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-violet-900">調整卡通人物位置與大小</span>
+                        <button onclick="resetMascotPositions()" class="text-[11px] font-bold text-violet-600 hover:underline">重置位置</button>
+                    </div>
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-[11px] text-slate-600">
+                            <span>標題列散步高低位置</span>
+                            <span id="mascotHeaderYVal" class="font-bold text-violet-600">2px</span>
+                        </div>
+                        <input type="range" id="mascotHeaderYSlider" min="0" max="36" value="2" class="w-full" oninput="updateMascotHeaderOffset(this.value)">
+                    </div>
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-[11px] text-slate-600">
+                            <span>小夥伴尺寸大小</span>
+                            <span id="mascotSizeVal" class="font-bold text-violet-600">36px</span>
+                        </div>
+                        <input type="range" id="mascotSizeSlider" min="24" max="56" value="36" class="w-full" oninput="updateMascotSize(this.value)">
+                    </div>
+                    <p class="text-[10px] text-slate-400">💡 提示：卡片角落的卡通人物可以直接用手指或滑鼠按住拖曳移動位置！</p>
+                </div>
+
+                <!-- Preset Background Colors -->
+                <div class="space-y-2">
+                    <label class="block text-xs font-bold text-slate-700">選擇手帳底色氛圍：</label>
+                    <div class="grid grid-cols-4 gap-2 text-xs font-bold">
+                        <button onclick="applyPresetTheme('default')" class="py-2 rounded-2xl bg-[#fff8f6] border border-rose-200 text-slate-700">蜜桃暖杏</button>
+                        <button onclick="applyPresetTheme('ocean')" class="py-2 rounded-2xl bg-[#e0f2fe] border border-sky-200 text-sky-800">晴空海鹽</button>
+                        <button onclick="applyPresetTheme('sunset')" class="py-2 rounded-2xl bg-[#ffe4e6] border border-pink-200 text-rose-800">落日甜橙</button>
+                        <button onclick="applyPresetTheme('forest')" class="py-2 rounded-2xl bg-[#d1fae5] border border-emerald-200 text-emerald-800">抹茶森林</button>
+                    </div>
+                </div>
+
+                <!-- Upload Custom Background Image -->
+                <div class="space-y-2">
+                    <label class="block text-xs font-bold text-slate-700">或上傳背景圖片（手機／電腦）：</label>
+                    <input type="file" id="themeImageFileInput" accept="image/*" onchange="handleThemeImageUpload(this)" class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3.5 file:rounded-2xl file:border-0 file:text-xs file:font-bold file:bg-violet-50 file:text-violet-700 hover:file:bg-violet-100 cursor-pointer">
+                </div>
+
+                <!-- Overlay Opacity Slider -->
+                <div class="space-y-1.5">
+                    <div class="flex justify-between items-center">
+                        <label class="text-xs font-bold text-slate-700">背景柔霧透明度（保持文字清晰）</label>
+                        <span id="themeOverlayValue" class="text-xs font-bold text-violet-600">45%</span>
+                    </div>
+                    <input type="range" id="themeOverlaySlider" min="15" max="90" value="45" class="w-full" oninput="updateThemeOverlayOpacity(this.value)">
+                </div>
+
+                <div class="flex gap-2 pt-1">
+                    <button onclick="resetFriendTheme()" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs rounded-2xl transition">
+                        恢復預設
+                    </button>
+                    <button onclick="closeThemeModal()" class="flex-1 py-2.5 bg-gradient-to-r from-violet-500 to-indigo-500 hover:from-violet-600 hover:to-indigo-600 text-white font-bold text-xs rounded-2xl transition shadow-xs">
+                        完成設定
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add Photo Modal -->
+        <div id="addPhotoModal" class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs hidden flex items-end sm:items-center justify-center p-4">
+            <div class="bg-white/95 backdrop-blur-xl w-full max-w-md rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4 animate-fadeIn border border-white">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-sm sm:text-base font-bold text-slate-800">📸 新增回憶拍立得</h3>
+                    <button onclick="closeAddPhotoModal()" class="text-slate-400 hover:text-slate-600 p-1">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <!-- Real Device File Upload -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">選擇照片（相簿或拍照）：</label>
+                    <input type="file" id="photoFileInput" accept="image/*" onchange="handlePhotoFileSelect(this)" class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3.5 file:rounded-2xl file:border-0 file:text-xs file:font-bold file:bg-violet-50 file:text-violet-700 hover:file:bg-violet-100 cursor-pointer">
+                    <div id="photoPreviewWrapper" class="hidden mt-2 relative w-full h-36 rounded-2xl overflow-hidden border border-slate-200 bg-slate-50">
+                        <img id="photoPreviewImg" src="" alt="照片預覽" class="w-full h-full object-cover">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">寫句紀念小語：</label>
+                    <input type="text" id="newPhotoCaption" placeholder="例如：一起去喝咖啡聊了一整個下午 ☕" class="w-full bg-slate-50/80 border border-slate-200 rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-violet-400">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">誰可以看這張照片？</label>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="photoVis" value="shared" checked class="sr-only peer">
+                            <div class="p-3 rounded-2xl border border-slate-200 peer-checked:border-violet-500 peer-checked:bg-violet-50/80 text-center transition">
+                                <p class="text-xs font-bold text-slate-800">👥 雙方一起看</p>
+                                <p class="text-[10px] text-slate-400 mt-0.5">同步出現在對方相簿</p>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="photoVis" value="private" class="sr-only peer">
+                            <div class="p-3 rounded-2xl border border-slate-200 peer-checked:border-rose-500 peer-checked:bg-rose-50/80 text-center transition">
+                                <p class="text-xs font-bold text-slate-800">🔒 只有我看得見</p>
+                                <p class="text-[10px] text-slate-400 mt-0.5">只存在你的秘密相簿</p>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <button onclick="saveNewPhoto()" class="w-full py-3 bg-gradient-to-r from-violet-500 to-indigo-500 hover:from-violet-600 hover:to-indigo-600 text-white font-bold text-xs sm:text-sm rounded-2xl transition shadow-sm">
+                    放進拍立得相簿 ✨
+                </button>
+            </div>
+        </div>
+
+        <!-- Delete Friend Confirmation Modal -->
+        <div id="deleteFriendModal" class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs hidden flex items-center justify-center p-4">
+            <div class="bg-white/95 backdrop-blur-xl w-full max-w-sm rounded-3xl p-6 shadow-2xl space-y-4 animate-fadeIn border border-white text-center">
+                <div class="w-12 h-12 mx-auto rounded-2xl bg-rose-50 text-rose-500 flex items-center justify-center">
+                    <i data-lucide="user-minus" class="w-6 h-6"></i>
+                </div>
+                <div class="space-y-1.5">
+                    <h3 class="text-base font-bold text-slate-800">確定要刪除「<span id="deleteTargetFriendName" class="text-rose-500">好友</span>」嗎？</h3>
+                    <p class="text-xs text-slate-500 leading-relaxed">刪除後會解除你們的雙人小手帳連線，之後若想重新連線需再次交換專屬暗號哦。</p>
+                </div>
+                <div class="flex gap-2.5 pt-1">
+                    <button onclick="closeDeleteFriendModal()" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs rounded-2xl transition">
+                        先不要
+                    </button>
+                    <button id="confirmDeleteFriendBtn" onclick="confirmDeleteCurrentFriend()" class="flex-1 py-2.5 bg-rose-500 hover:bg-rose-600 text-white font-bold text-xs rounded-2xl shadow-xs transition">
+                        確定刪除
+                    </button>
+                </div>
+            </div>
+        </div>
+        </div>
+    </div>
+
+    <!-- ==================== CLOUD DATABASE & APPLICATION LOGIC ==================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import {
+            getAuth,
+            GoogleAuthProvider,
+            signInWithPopup,
+            signInWithRedirect,
+            getRedirectResult,
+            onAuthStateChanged,
+            signOut
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import {
+            getFirestore,
+            doc,
+            setDoc,
+            getDoc,
+            updateDoc,
+            deleteDoc,
+            collection,
+            query,
+            where,
+            getDocs,
+            onSnapshot,
+            serverTimestamp
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Firebase Configuration for Echose
+        const firebaseConfig = {
+            apiKey: "AIzaSyAQgqfhZQP0EdYlZzs2dHfY79C2VAPF1kc",
+            authDomain: "claw-machine-93454.firebaseapp.com",
+            projectId: "claw-machine-93454",
+            storageBucket: "claw-machine-93454.firebasestorage.app",
+            messagingSenderId: "509601086341",
+            appId: "1:509601086341:web:56bd24342addc8697d22ec",
+            measurementId: "G-515T5VL3TM"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const googleProvider = new GoogleAuthProvider();
+        googleProvider.setCustomParameters({ prompt: 'select_account' });
+
+        // Collection path namespace
+        const APP_NAMESPACE = 'echose-prod';
+        const getPublicCol = (colName) => collection(db, 'artifacts', APP_NAMESPACE, 'public', 'data', colName);
+        const getPublicDoc = (colName, docId) => doc(db, 'artifacts', APP_NAMESPACE, 'public', 'data', colName, docId);
+
+        // Built-in Cute Cartoon Mascot SVGs
+        const MASCOT_SVGS = {
+            stitch: `<svg viewBox="0 0 64 64" class="w-full h-full"><ellipse cx="14" cy="24" rx="10" ry="16" transform="rotate(-25 14 24)" fill="#60a5fa"/><ellipse cx="14" cy="24" rx="5" ry="10" transform="rotate(-25 14 24)" fill="#f472b6"/><ellipse cx="50" cy="24" rx="10" ry="16" transform="rotate(25 50 24)" fill="#60a5fa"/><ellipse cx="50" cy="24" rx="5" ry="10" transform="rotate(25 50 24)" fill="#f472b6"/><circle cx="32" cy="36" r="20" fill="#3b82f6"/><ellipse cx="32" cy="40" rx="14" ry="10" fill="#93c5fd"/><ellipse cx="24" cy="33" rx="5" ry="6" fill="#1e293b"/><ellipse cx="40" cy="33" rx="5" ry="6" fill="#1e293b"/><circle cx="25" cy="31" r="2" fill="#fff"/><circle cx="41" cy="31" r="2" fill="#fff"/><ellipse cx="32" cy="39" rx="4" ry="3" fill="#1d4ed8"/><path d="M25 45 Q32 50 39 45" stroke="#1e293b" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`,
+            bunny: `<svg viewBox="0 0 64 64" class="w-full h-full"><ellipse cx="23" cy="16" rx="5" ry="14" fill="#fff" stroke="#f9a8d4" stroke-width="2"/><ellipse cx="23" cy="16" rx="2.5" ry="9" fill="#fbcfe8"/><ellipse cx="41" cy="16" rx="5" ry="14" fill="#fff" stroke="#f9a8d4" stroke-width="2"/><ellipse cx="41" cy="16" rx="2.5" ry="9" fill="#fbcfe8"/><circle cx="32" cy="39" r="18" fill="#fff" stroke="#f9a8d4" stroke-width="2"/><circle cx="25" cy="36" r="2.5" fill="#334155"/><circle cx="39" cy="36" r="2.5" fill="#334155"/><circle cx="21" cy="41" r="3" fill="#f9a8d4" opacity="0.6"/><circle cx="43" cy="41" r="3" fill="#f9a8d4" opacity="0.6"/><path d="M29 42 Q32 45 35 42" stroke="#f472b6" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`,
+            panda: `<svg viewBox="0 0 64 64" class="w-full h-full"><circle cx="17" cy="20" r="7" fill="#1e293b"/><circle cx="47" cy="20" r="7" fill="#1e293b"/><circle cx="32" cy="36" r="19" fill="#fff" stroke="#cbd5e1" stroke-width="2"/><ellipse cx="24" cy="34" rx="5" ry="4" transform="rotate(-15 24 34)" fill="#1e293b"/><ellipse cx="40" cy="34" rx="5" ry="4" transform="rotate(15 40 34)" fill="#1e293b"/><circle cx="25" cy="33" r="1.8" fill="#fff"/><circle cx="39" cy="33" r="1.8" fill="#fff"/><ellipse cx="32" cy="40" rx="3" ry="2" fill="#1e293b"/><path d="M28 44 Q32 47 36 44" stroke="#1e293b" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`,
+            dino: `<svg viewBox="0 0 64 64" class="w-full h-full"><polygon points="32,8 27,16 37,16" fill="#f59e0b"/><polygon points="20,14 17,22 25,20" fill="#f59e0b"/><polygon points="44,14 47,22 39,20" fill="#f59e0b"/><circle cx="32" cy="36" r="19" fill="#34d399"/><ellipse cx="32" cy="43" rx="12" ry="8" fill="#a7f3d0"/><circle cx="25" cy="32" r="2.8" fill="#064e3b"/><circle cx="39" cy="32" r="2.8" fill="#064e3b"/><circle cx="26" cy="31" r="1" fill="#fff"/><circle cx="40" cy="31" r="1" fill="#fff"/><path d="M27 41 Q32 45 37 41" stroke="#065f46" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>`,
+            seal: `<svg viewBox="0 0 64 64" class="w-full h-full"><ellipse cx="32" cy="38" rx="22" ry="17" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/><circle cx="24" cy="34" r="2.8" fill="#334155"/><circle cx="40" cy="34" r="2.8" fill="#334155"/><circle cx="25" cy="33" r="1" fill="#fff"/><circle cx="41" cy="33" r="1" fill="#fff"/><ellipse cx="32" cy="39" rx="3.5" ry="2.2" fill="#475569"/><path d="M28 42 Q30 45 32 42 Q34 45 36 42" stroke="#475569" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="19" cy="40" r="3" fill="#fda4af" opacity="0.5"/><circle cx="45" cy="40" r="3" fill="#fda4af" opacity="0.5"/></svg>`
+        };
+
+        const MASCOT_QUOTES = [
+            '哈囉！今天過得好嗎？✨',
+            '要記得多喝水、開心笑一笑哦 💛',
+            '我一直都在這裡陪你們呢 🐾',
+            '點我一下，送你滿滿好心情！🌈',
+            '好朋友之間最重要的就是真誠啦 💌'
+        ];
+
+        // User Account & Profile State
+        let firebaseUser = null;
+        let currentUserAccount = null;
+        let userProfile = {
+            nickname: '',
+            fullName: '',
+            inviteCode: ''
+        };
+
+        // Paired Friends Database (Real Cloud Pairs Only)
+        const friendsDatabase = {};
+        let currentFriendKey = null;
+        let honestModeEnabled = true;
+        let trendRangeDays = 7;
+        let currentPhotoFilter = 'shared';
+        let currentPin = '';
+        let savedUserPin = localStorage.getItem('echoes_custom_pin') || '';
+        let isAppLocked = Boolean(savedUserPin) && localStorage.getItem('echoes_is_locked') === 'true';
+        let unsubUserProfile = null;
+        let unsubPairs = null;
+        let unsubPersonalDiaries = null;
+        let pendingPhotoDataUrl = '';
+        let mascotBubbleTimeout = null;
+        let diaryEntryMode = 'text';
+        let pendingDiaryPhotoUrl = '';
+        let personalDiaryEntries = [];
+        let diaryBrushColor = '#334155';
+        let diaryHasDrawn = false;
+
+        // ==================== HELPER UTILITIES ====================
+        function generateInviteCode(uid) {
+            if (!uid) return 'ECHO-8829';
+            let hash = 0;
+            for (let i = 0; i < uid.length; i++) {
+                hash = (hash * 31 + uid.charCodeAt(i)) % 9000;
+            }
+            return `ECHO-${1000 + Math.abs(hash)}`;
+        }
+
+        function showLoginError(htmlMsg) {
+            const el = document.getElementById('loginErrorMsg');
+            if (!el) return;
+            el.innerHTML = htmlMsg;
+            el.classList.remove('hidden');
+        }
+
+        function clearLoginError() {
+            const el = document.getElementById('loginErrorMsg');
+            if (!el) return;
+            el.innerHTML = '';
+            el.classList.add('hidden');
+        }
+
+        function detectCurrentDeviceLabel() {
+            const ua = navigator.userAgent || '';
+            let label = '目前使用的網頁裝置';
+            if (/iPad/i.test(ua)) label = 'iPad 平板裝置';
+            else if (/iPhone/i.test(ua)) label = 'iPhone 手機';
+            else if (/Android/i.test(ua)) label = 'Android 手機裝置';
+            else if (/Macintosh|Mac OS X/i.test(ua)) label = 'Mac 電腦瀏覽器';
+            else if (/Windows/i.test(ua)) label = 'Windows 電腦瀏覽器';
+            const el = document.getElementById('currentDeviceNameLabel');
+            if (el) el.innerText = label;
+        }
+
+        function updateAccountUI() {
+            const emailStr = currentUserAccount || '未登入';
+            const nickStr = userProfile.nickname || '我';
+            const fullDisplay = userProfile.fullName ? `${nickStr} (${userProfile.fullName})` : nickStr;
+            const codeStr = userProfile.inviteCode || 'ECHO-8829';
+
+            const ids = [
+                ['setupAccountEmail', emailStr],
+                ['pairAccountEmail', emailStr],
+                ['headerLoggedAccount', emailStr],
+                ['securityCurrentEmail', emailStr],
+                ['headerUserGreeting', nickStr],
+                ['myPersonalCodeDisplay', codeStr],
+                ['emptyStateMyCode', codeStr],
+                ['securityInviteCode', codeStr],
+                ['myProfileSummaryBadge', fullDisplay],
+                ['securityProfileName', fullDisplay]
+            ];
+            ids.forEach(([id, text]) => {
+                const el = document.getElementById(id);
+                if (el) el.innerText = text;
+            });
+        }
+
+        // ==================== GOOGLE AUTH FLOW ====================
+        async function startGoogleSignIn() {
+            clearLoginError();
+            const btn = document.getElementById('googleLoginBtn');
+            if (btn) btn.classList.add('opacity-70', 'pointer-events-none');
+
+            try {
+                await signInWithPopup(auth, googleProvider);
+            } catch (err) {
+                console.warn('Google popup sign-in fallback check:', err.code, err.message);
+                if (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment') {
+                    try {
+                        await signInWithRedirect(auth, googleProvider);
+                        return;
+                    } catch (redirErr) {
+                        showLoginError(`無法跳轉登入（${redirErr.code || 'error'}），請在一般瀏覽器中開啟本網址。`);
+                    }
+                } else if (err.code === 'auth/unauthorized-domain') {
+                    const host = window.location.hostname || '目前網域';
+                    showLoginError(`目前網域 <strong>${host}</strong> 尚未加入 Firebase 授權清單，請將 <code>${host}</code> 加入 Firebase Authentication 已獲授權的網域。`);
+                } else if (err.code === 'auth/popup-closed-by-user' || err.code === 'auth/cancelled-popup-request') {
+                    clearLoginError();
+                } else {
+                    showLoginError(`Google 登入暫時無法完成（${err.code || err.message}），請稍後再試。`);
+                }
+            } finally {
+                if (btn) btn.classList.remove('opacity-70', 'pointer-events-none');
+            }
+        }
+
+        async function switchGoogleAccount() {
+            try {
+                if (unsubUserProfile) { unsubUserProfile(); unsubUserProfile = null; }
+                if (unsubPairs) { unsubPairs(); unsubPairs = null; }
+                if (unsubPersonalDiaries) { unsubPersonalDiaries(); unsubPersonalDiaries = null; }
+                Object.keys(friendsDatabase).forEach(k => delete friendsDatabase[k]);
+                currentFriendKey = null;
+                personalDiaryEntries = [];
+                await signOut(auth);
+            } catch (e) {
+                console.warn('Sign out error:', e);
+            }
+            document.getElementById('profileSetupScreen').classList.add('hidden');
+            document.getElementById('friendPairScreen').classList.add('hidden');
+            document.getElementById('loginScreen').classList.remove('hidden');
+            startGoogleSignIn();
+        }
+
+        function initAuthListener() {
+            getRedirectResult(auth).catch((e) => {
+                if (e && e.code !== 'auth/no-auth-event') {
+                    console.warn('Redirect result warning:', e);
+                }
+            });
+
+            onAuthStateChanged(auth, async (user) => {
+                firebaseUser = user;
+                if (!user) {
+                    currentUserAccount = null;
+                    updateAccountUI();
+                    document.getElementById('loginScreen').classList.remove('hidden');
+                    document.getElementById('profileSetupScreen').classList.add('hidden');
+                    document.getElementById('friendPairScreen').classList.add('hidden');
+                    return;
+                }
+
+                currentUserAccount = user.email || user.displayName || `Google 用戶 (${user.uid.slice(0, 6)})`;
+                const defaultCode = generateInviteCode(user.uid);
+                userProfile.inviteCode = defaultCode;
+                if (user.displayName && !userProfile.fullName) {
+                    userProfile.fullName = user.displayName;
+                }
+                updateAccountUI();
+
+                // Subscribe to User Profile in Firestore
+                const userRef = getPublicDoc('users', user.uid);
+                if (unsubUserProfile) unsubUserProfile();
+                unsubUserProfile = onSnapshot(userRef, async (snap) => {
+                    if (snap.exists()) {
+                        const data = snap.data();
+                        userProfile.nickname = data.nickname || '';
+                        userProfile.fullName = data.fullName || user.displayName || '';
+                        userProfile.inviteCode = data.inviteCode || defaultCode;
+                    } else {
+                        await setDoc(userRef, {
+                            uid: user.uid,
+                            email: currentUserAccount,
+                            nickname: '',
+                            fullName: user.displayName || '',
+                            inviteCode: defaultCode,
+                            updatedAt: serverTimestamp()
+                        }, { merge: true });
+                    }
+
+                    updateAccountUI();
+                    document.getElementById('loginScreen').classList.add('hidden');
+
+                    if (!userProfile.nickname) {
+                        document.getElementById('userFullNameInput').value = userProfile.fullName || '';
+                        document.getElementById('profileSetupScreen').classList.remove('hidden');
+                        document.getElementById('friendPairScreen').classList.add('hidden');
+                    } else {
+                        document.getElementById('profileSetupScreen').classList.add('hidden');
+                        subscribeToCloudFriendPairs();
+                        subscribeToPersonalDiaries();
+                    }
+                }, (err) => {
+                    console.warn('User profile listener error:', err);
+                    document.getElementById('loginScreen').classList.add('hidden');
+                    if (!userProfile.nickname) {
+                        document.getElementById('profileSetupScreen').classList.remove('hidden');
+                    }
+                });
+            });
+        }
+
+        async function saveUserProfile() {
+            const nick = document.getElementById('userNicknameInput').value.trim();
+            const full = document.getElementById('userFullNameInput').value.trim();
+            if (!nick) {
+                triggerPushNotification('還差一步哦 ✨', '請先填寫你的暱稱，好朋友才認得出你！');
+                return;
+            }
+            userProfile.nickname = nick;
+            userProfile.fullName = full;
+            if (!userProfile.inviteCode && firebaseUser) {
+                userProfile.inviteCode = generateInviteCode(firebaseUser.uid);
+            }
+            updateAccountUI();
+
+            if (firebaseUser) {
+                try {
+                    await setDoc(getPublicDoc('users', firebaseUser.uid), {
+                        uid: firebaseUser.uid,
+                        email: currentUserAccount,
+                        nickname: nick,
+                        fullName: full,
+                        inviteCode: userProfile.inviteCode,
+                        updatedAt: serverTimestamp()
+                    }, { merge: true });
+                } catch (e) {
+                    console.warn('Save profile warning:', e);
+                }
+            }
+
+            document.getElementById('profileSetupScreen').classList.add('hidden');
+            if (Object.keys(friendsDatabase).length === 0) {
+                openPairScreen(true);
+            } else {
+                renderAll();
+            }
+        }
+
+        function openEditProfileScreen() {
+            document.getElementById('userNicknameInput').value = userProfile.nickname || '';
+            document.getElementById('userFullNameInput').value = userProfile.fullName || '';
+            updateAccountUI();
+            document.getElementById('profileSetupScreen').classList.remove('hidden');
+        }
+
+        // ==================== CLOUD FRIEND PAIRING & SYNC ====================
+        function subscribeToCloudFriendPairs() {
+            if (!firebaseUser) return;
+            if (unsubPairs) unsubPairs();
+
+            const pairsQ = query(
+                getPublicCol('friendPairs'),
+                where('memberUids', 'array-contains', firebaseUser.uid)
+            );
+
+            unsubPairs = onSnapshot(pairsQ, (snapshot) => {
+                const activeIds = new Set();
+                snapshot.forEach((docSnap) => {
+                    const data = docSnap.data();
+                    const pairId = docSnap.id;
+                    activeIds.add(pairId);
+
+                    const members = data.members || {};
+                    const otherUid = Object.keys(members).find(uid => uid !== firebaseUser.uid) || firebaseUser.uid;
+                    const otherInfo = members[otherUid] || { nickname: '好朋友', fullName: '', inviteCode: '' };
+                    const displayFriendName = otherInfo.fullName
+                        ? `${otherInfo.nickname} (${otherInfo.fullName})`
+                        : (otherInfo.nickname || '好朋友');
+
+                    const ratingsMap = data.ratings || {};
+                    const myScore = ratingsMap[firebaseUser.uid] ?? 88;
+                    const posMap = data.positions || {};
+                    const myPosText = posMap[firebaseUser.uid] || '';
+                    const friendPosObj = posMap[otherUid] || '';
+                    const friendPosText = typeof friendPosObj === 'string' ? friendPosObj : (friendPosObj.text || '');
+
+                    const consentMap = data.consents || {};
+                    const scoreConsentMap = data.scoreConsents || {};
+                    const themesMap = data.themes || {};
+                    const myTheme = themesMap[firebaseUser.uid] || {
+                        bgImage: '',
+                        bgColor: '#fff8f6',
+                        overlayOpacity: 45,
+                        label: '蜜桃暖杏',
+                        mascotType: 'stitch',
+                        mascotCustomUrl: '',
+                        mascotRawUrl: '',
+                        mascotRemoveBg: true,
+                        mascotLabel: '藍星精靈',
+                        mascotHeaderTop: 2,
+                        mascotSize: 36,
+                        corner1Pos: { top: -16, right: -8 },
+                        corner2Pos: { bottom: -12, right: -8 }
+                    };
+
+                    const blindSpotsList = (data.blindSpots || []).map(item => ({
+                        ...item,
+                        senderUid: item.senderUid || ''
+                    }));
+
+                    friendsDatabase[pairId] = {
+                        pairId,
+                        otherUid,
+                        name: displayFriendName,
+                        code: otherInfo.inviteCode || '',
+                        score: myScore,
+                        delta: data.delta || '雲端即時連線中 ✨',
+                        trend7: data.trend7 || [82, 84, 85, 86, 87, 88, myScore],
+                        trend30: data.trend30 || [78, 80, 81, 83, 84, 86, 87, 88, 88, myScore],
+                        myRelationshipText: myPosText,
+                        friendRelationshipText: friendPosText || '對方還在寫對你的印象，稍等一下吧 💭',
+                        friendPositionUpdated: friendPosText ? '剛剛已更新' : '等待寫入中',
+                        theme: myTheme,
+                        blindSpots: blindSpotsList.length > 0 ? blindSpotsList : [
+                            {
+                                title: '溝通頻率小觀察',
+                                type: '溫馨提醒',
+                                color: 'amber',
+                                desc: '最近兩人的回覆節奏都很舒服，有空可以多分享日常小事。',
+                                senderUid: ''
+                            }
+                        ],
+                        myConsent: !!consentMap[firebaseUser.uid],
+                        friendConsent: !!consentMap[otherUid],
+                        myScoreConsent: !!scoreConsentMap[firebaseUser.uid],
+                        friendScoreConsent: !!scoreConsentMap[otherUid],
+                        messages: (data.messages || []).map((m, idx) => ({
+                            id: m.id || `msg_${idx}`,
+                            senderUid: m.senderUid || '',
+                            sender: m.senderUid === firebaseUser.uid ? 'me' : 'friend',
+                            text: m.text
+                        })),
+                        photos: (data.photos || []).filter(p => p.visibility === 'shared' || p.ownerUid === firebaseUser.uid)
+                    };
+                });
+
+                Object.keys(friendsDatabase).forEach(k => {
+                    if (!activeIds.has(k)) delete friendsDatabase[k];
+                });
+
+                const keys = Object.keys(friendsDatabase);
+                if (keys.length > 0 && (!currentFriendKey || !friendsDatabase[currentFriendKey])) {
+                    currentFriendKey = keys[0];
+                } else if (keys.length === 0) {
+                    currentFriendKey = null;
+                }
+
+                renderAll();
+            }, (err) => {
+                console.warn('Pairs snapshot warning:', err);
+                renderAll();
+            });
+        }
+
+        function openPairScreen(isInitial = false) {
+            updateAccountUI();
+            const cancelBtn = document.getElementById('cancelPairBtn');
+            if (isInitial && Object.keys(friendsDatabase).length === 0) {
+                cancelBtn.classList.add('hidden');
+            } else {
+                cancelBtn.classList.remove('hidden');
+            }
+            document.getElementById('friendCodeInput').value = '';
+            document.getElementById('friendPairScreen').classList.remove('hidden');
+        }
+
+        function closePairScreen() {
+            document.getElementById('friendPairScreen').classList.add('hidden');
+            renderAll();
+        }
+
+        function copyMyInviteCode() {
+            const code = userProfile.inviteCode || 'ECHO-8829';
+            const tempInput = document.createElement('input');
+            tempInput.value = code;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            triggerPushNotification('已複製你的專屬暗號 📋', `暗號 ${code} 已複製，快傳給好朋友吧！`);
+        }
+
+        async function pairNewFriendByCode() {
+            const rawCode = document.getElementById('friendCodeInput').value.trim().toUpperCase();
+            if (!rawCode) {
+                triggerPushNotification('請輸入暗號 ✨', '請先貼上好朋友的專屬暗號（例如 ECHO-XXXX）。');
+                return;
+            }
+            if (rawCode === userProfile.inviteCode) {
+                triggerPushNotification('這是你自己的暗號哦 😄', '請輸入好朋友的專屬暗號來建立雙人小空間！');
+                return;
+            }
+            if (!firebaseUser) return;
+
+            const btn = document.getElementById('pairSubmitBtn');
+            if (btn) btn.classList.add('opacity-60', 'pointer-events-none');
+
+            try {
+                const usersQ = query(getPublicCol('users'), where('inviteCode', '==', rawCode));
+                const userSnaps = await getDocs(usersQ);
+                if (userSnaps.empty) {
+                    triggerPushNotification('找不到這個暗號 🔍', '請確認好朋友是否已經登入並完成第 1 步設定暱稱哦！');
+                    return;
+                }
+
+                const targetDoc = userSnaps.docs[0];
+                const targetUser = targetDoc.data();
+                const otherUid = targetUser.uid || targetDoc.id;
+                const pairId = [firebaseUser.uid, otherUid].sort().join('_');
+
+                await setDoc(getPublicDoc('friendPairs', pairId), {
+                    pairId,
+                    memberUids: [firebaseUser.uid, otherUid],
+                    members: {
+                        [firebaseUser.uid]: {
+                            uid: firebaseUser.uid,
+                            nickname: userProfile.nickname,
+                            fullName: userProfile.fullName || '',
+                            inviteCode: userProfile.inviteCode
+                        },
+                        [otherUid]: {
+                            uid: otherUid,
+                            nickname: targetUser.nickname || '好朋友',
+                            fullName: targetUser.fullName || '',
+                            inviteCode: targetUser.inviteCode || rawCode
+                        }
+                    },
+                    updatedAt: serverTimestamp()
+                }, { merge: true });
+
+                currentFriendKey = pairId;
+                document.getElementById('friendPairScreen').classList.add('hidden');
+                triggerPushNotification('連線成功！🎉', `已與 ${targetUser.nickname || '好朋友'} 開啟專屬小手帳！`);
+                renderAll();
+            } catch (e) {
+                console.warn('Pair friend error:', e);
+                triggerPushNotification('連線遇到小狀況', '請確認雲端資料庫權限已開啟，或稍後再試。');
+            } finally {
+                if (btn) btn.classList.remove('opacity-60', 'pointer-events-none');
+            }
+        }
+
+        // ==================== CARTOON MASCOT & BACKGROUND REMOVAL ====================
+        function getMascotHtml(theme) {
+            if (!theme) return MASCOT_SVGS.stitch;
+            if (theme.mascotType === 'custom' && theme.mascotCustomUrl) {
+                return `<img src="${theme.mascotCustomUrl}" alt="卡通小夥伴" class="w-full h-full object-contain pointer-events-none select-none">`;
+            }
+            return MASCOT_SVGS[theme.mascotType] || MASCOT_SVGS.stitch;
+        }
+
+        function renderCartoonMascots(theme) {
+            const walker = document.getElementById('headerMascotWalker');
+            const headerSprite = document.getElementById('headerMascotSprite');
+            const corner1 = document.getElementById('cornerMascotCard1');
+            const corner2 = document.getElementById('cornerMascotCard2');
+
+            const html = getMascotHtml(theme);
+            const headerTop = theme && typeof theme.mascotHeaderTop === 'number' ? theme.mascotHeaderTop : 2;
+            const sizePx = theme && typeof theme.mascotSize === 'number' ? theme.mascotSize : 36;
+            const cornerSizePx = Math.round(sizePx * 1.3);
+
+            if (walker) {
+                walker.classList.remove('hidden');
+                walker.style.top = `${headerTop}px`;
+            }
+            if (headerSprite) {
+                headerSprite.style.width = `${sizePx}px`;
+                headerSprite.style.height = `${sizePx}px`;
+                headerSprite.innerHTML = html;
+            }
+            if (corner1) {
+                corner1.style.width = `${cornerSizePx}px`;
+                corner1.style.height = `${cornerSizePx}px`;
+                if (theme && theme.corner1Pos) {
+                    if (typeof theme.corner1Pos.left === 'number') {
+                        corner1.style.left = `${theme.corner1Pos.left}px`;
+                        corner1.style.right = 'auto';
+                    } else {
+                        corner1.style.right = `${theme.corner1Pos.right ?? -8}px`;
+                        corner1.style.left = 'auto';
+                    }
+                    corner1.style.top = `${theme.corner1Pos.top ?? -16}px`;
+                }
+                corner1.innerHTML = html;
+            }
+            if (corner2) {
+                corner2.style.width = `${cornerSizePx}px`;
+                corner2.style.height = `${cornerSizePx}px`;
+                if (theme && theme.corner2Pos) {
+                    if (typeof theme.corner2Pos.left === 'number') {
+                        corner2.style.left = `${theme.corner2Pos.left}px`;
+                        corner2.style.right = 'auto';
+                    } else {
+                        corner2.style.right = `${theme.corner2Pos.right ?? -8}px`;
+                        corner2.style.left = 'auto';
+                    }
+                    if (typeof theme.corner2Pos.top === 'number') {
+                        corner2.style.top = `${theme.corner2Pos.top}px`;
+                        corner2.style.bottom = 'auto';
+                    } else {
+                        corner2.style.bottom = `${theme.corner2Pos.bottom ?? -12}px`;
+                        corner2.style.top = 'auto';
+                    }
+                }
+                corner2.innerHTML = html;
+            }
+        }
+
+        function interactWithMascot() {
+            const sprite = document.getElementById('headerMascotSprite');
+            const bubble = document.getElementById('mascotSpeechBubble');
+            if (sprite) {
+                sprite.classList.remove('jumping');
+                void sprite.offsetWidth;
+                sprite.classList.add('jumping');
+            }
+            if (bubble) {
+                const quote = MASCOT_QUOTES[Math.floor(Math.random() * MASCOT_QUOTES.length)];
+                bubble.innerText = quote;
+                bubble.classList.remove('hidden');
+                if (mascotBubbleTimeout) clearTimeout(mascotBubbleTimeout);
+                mascotBubbleTimeout = setTimeout(() => {
+                    bubble.classList.add('hidden');
+                }, 2600);
+            }
+        }
+
+        function removeSolidBackgroundFromDataUrl(dataUrl, tolerance = 48) {
+            return new Promise((resolve) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = img.width;
+                    canvas.height = img.height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0);
+                    const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                    const data = imgData.data;
+                    const w = canvas.width;
+                    const h = canvas.height;
+
+                    const corners = [
+                        [0, 0],
+                        [w - 1, 0],
+                        [0, h - 1],
+                        [w - 1, h - 1]
+                    ];
+                    let rSum = 0, gSum = 0, bSum = 0, validCorners = 0;
+                    corners.forEach(([cx, cy]) => {
+                        const idx = (cy * w + cx) * 4;
+                        if (data[idx + 3] > 200) {
+                            rSum += data[idx];
+                            gSum += data[idx + 1];
+                            bSum += data[idx + 2];
+                            validCorners++;
+                        }
+                    });
+
+                    if (validCorners === 0) {
+                        resolve(dataUrl);
+                        return;
+                    }
+
+                    const bgR = rSum / validCorners;
+                    const bgG = gSum / validCorners;
+                    const bgB = bSum / validCorners;
+
+                    const visited = new Uint8Array(w * h);
+                    const queue = new Int32Array(w * h);
+                    let head = 0, tail = 0;
+
+                    const isBgColor = (idx) => {
+                        const a = data[idx + 3];
+                        if (a < 20) return true;
+                        const dr = data[idx] - bgR;
+                        const dg = data[idx + 1] - bgG;
+                        const db = data[idx + 2] - bgB;
+                        return Math.sqrt(dr * dr + dg * dg + db * db) <= tolerance;
+                    };
+
+                    const pushPixel = (x, y) => {
+                        if (x < 0 || x >= w || y < 0 || y >= h) return;
+                        const pos = y * w + x;
+                        if (visited[pos]) return;
+                        const idx = pos * 4;
+                        if (isBgColor(idx)) {
+                            visited[pos] = 1;
+                            queue[tail++] = pos;
+                        }
+                    };
+
+                    for (let x = 0; x < w; x++) {
+                        pushPixel(x, 0);
+                        pushPixel(x, h - 1);
+                    }
+                    for (let y = 0; y < h; y++) {
+                        pushPixel(0, y);
+                        pushPixel(w - 1, y);
+                    }
+
+                    while (head < tail) {
+                        const pos = queue[head++];
+                        const x = pos % w;
+                        const y = (pos - x) / w;
+                        data[pos * 4 + 3] = 0;
+                        pushPixel(x + 1, y);
+                        pushPixel(x - 1, y);
+                        pushPixel(x, y + 1);
+                        pushPixel(x, y - 1);
+                    }
+
+                    ctx.putImageData(imgData, 0, 0);
+                    resolve(canvas.toDataURL('image/png'));
+                };
+                img.onerror = () => resolve(dataUrl);
+                img.src = dataUrl;
+            });
+        }
+
+        async function persistThemeToCloud(f) {
+            if (!f || !f.pairId || !firebaseUser) return;
+            try {
+                await updateDoc(getPublicDoc('friendPairs', f.pairId), {
+                    [`themes.${firebaseUser.uid}`]: f.theme,
+                    updatedAt: serverTimestamp()
+                });
+            } catch (e) {
+                console.warn('Theme sync warning:', e);
+            }
+        }
+
+        async function selectCartoonMascot(type, label) {
+            const f = friendsDatabase[currentFriendKey];
+            if (!f) {
+                renderCartoonMascots({ mascotType: type, mascotLabel: label });
+                const badge = document.getElementById('currentMascotNameBadge');
+                if (badge) badge.innerText = label;
+                return;
+            }
+            f.theme.mascotType = type;
+            f.theme.mascotLabel = label;
+            const badge = document.getElementById('currentMascotNameBadge');
+            if (badge) badge.innerText = label;
+            renderCartoonMascots(f.theme);
+            await persistThemeToCloud(f);
+            triggerPushNotification(`已換上「${label}」🐾`, '小夥伴已經在標題列散步和卡片角落陪伴你們囉！');
+        }
+
+        async function toggleMascotBgRemoval(shouldRemove) {
+            const f = friendsDatabase[currentFriendKey];
+            if (!f) return;
+            f.theme.mascotRemoveBg = shouldRemove;
+            if (f.theme.mascotType === 'custom' && f.theme.mascotRawUrl) {
+                if (shouldRemove) {
+                    f.theme.mascotCustomUrl = await removeSolidBackgroundFromDataUrl(f.theme.mascotRawUrl);
+                } else {
+                    f.theme.mascotCustomUrl = f.theme.mascotRawUrl;
+                }
+                renderCartoonMascots(f.theme);
+                await persistThemeToCloud(f);
+                triggerPushNotification(
+                    shouldRemove ? '已開啟自動去背 ✨' : '已保留原圖背景 🖼️',
+                    shouldRemove ? '已為你的卡通人物去除四週純色背景。' : '已恢復顯示完整原始圖片。'
+                );
+            }
+        }
+
+        function handleMascotImageUpload(input) {
+            const file = input.files && input.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = async () => {
+                    const canvas = document.createElement('canvas');
+                    const maxSize = 200;
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > h && w > maxSize) { h = Math.round((h * maxSize) / w); w = maxSize; }
+                    else if (h > maxSize) { w = Math.round((w * maxSize) / h); h = maxSize; }
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+                    const rawDataUrl = canvas.toDataURL('image/png');
+
+                    const removeBgCheckbox = document.getElementById('mascotRemoveBgToggle');
+                    const shouldRemoveBg = removeBgCheckbox ? removeBgCheckbox.checked : true;
+                    const finalUrl = shouldRemoveBg
+                        ? await removeSolidBackgroundFromDataUrl(rawDataUrl)
+                        : rawDataUrl;
+
+                    const f = friendsDatabase[currentFriendKey];
+                    if (!f) {
+                        renderCartoonMascots({ mascotType: 'custom', mascotCustomUrl: finalUrl, mascotLabel: '自訂小夥伴' });
+                        return;
+                    }
+
+                    f.theme.mascotType = 'custom';
+                    f.theme.mascotRawUrl = rawDataUrl;
+                    f.theme.mascotRemoveBg = shouldRemoveBg;
+                    f.theme.mascotCustomUrl = finalUrl;
+                    f.theme.mascotLabel = '自訂小夥伴';
+
+                    const badge = document.getElementById('currentMascotNameBadge');
+                    if (badge) badge.innerText = '自訂小夥伴';
+                    renderCartoonMascots(f.theme);
+                    await persistThemeToCloud(f);
+                    triggerPushNotification(
+                        '自訂卡通小夥伴登場！🎉',
+                        shouldRemoveBg ? '已自動去除背景，小夥伴現在正在標題列散步囉！' : '已保留原圖背景，小夥伴正在標題列散步囉！'
+                    );
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function updateMascotHeaderOffset(val) {
+            const f = friendsDatabase[currentFriendKey];
+            const num = parseInt(val, 10);
+            const labelEl = document.getElementById('mascotHeaderYVal');
+            if (labelEl) labelEl.innerText = `${num}px`;
+            const walker = document.getElementById('headerMascotWalker');
+            if (walker) walker.style.top = `${num}px`;
+            if (!f) return;
+            f.theme.mascotHeaderTop = num;
+            await persistThemeToCloud(f);
+        }
+
+        async function updateMascotSize(val) {
+            const f = friendsDatabase[currentFriendKey];
+            const num = parseInt(val, 10);
+            const labelEl = document.getElementById('mascotSizeVal');
+            if (labelEl) labelEl.innerText = `${num}px`;
+            if (!f) return;
+            f.theme.mascotSize = num;
+            renderCartoonMascots(f.theme);
+            await persistThemeToCloud(f);
+        }
+
+        async function resetMascotPositions() {
+            const f = friendsDatabase[currentFriendKey];
+            if (!f) return;
+            f.theme.mascotHeaderTop = 2;
+            f.theme.mascotSize = 36;
+            f.theme.corner1Pos = { top: -16, right: -8 };
+            f.theme.corner2Pos = { bottom: -12, right: -8 };
+            const ySlider = document.getElementById('mascotHeaderYSlider');
+            const sSlider = document.getElementById('mascotSizeSlider');
+            if (ySlider) ySlider.value = 2;
+            if (sSlider) sSlider.value = 36;
+            const yVal = document.getElementById('mascotHeaderYVal');
+            const sVal = document.getElementById('mascotSizeVal');
+            if (yVal) yVal.innerText = '2px';
+            if (sVal) sVal.innerText = '36px';
+            renderCartoonMascots(f.theme);
+            await persistThemeToCloud(f);
+            triggerPushNotification('已重置小夥伴位置', '標題列與角落卡通人物已恢復到預設位置 ✨');
+        }
+
+        function initDraggableMascots() {
+            const makeDraggable = (elId, posKey) => {
+                const el = document.getElementById(elId);
+                if (!el) return;
+                let isDragging = false;
+                let startX = 0, startY = 0;
+                let origLeft = 0, origTop = 0;
+
+                const onStart = (clientX, clientY) => {
+                    const parent = el.offsetParent;
+                    if (!parent) return;
+                    isDragging = true;
+                    startX = clientX;
+                    startY = clientY;
+                    origLeft = el.offsetLeft;
+                    origTop = el.offsetTop;
+                    el.style.animation = 'none';
+                };
+
+                const onMove = (clientX, clientY) => {
+                    if (!isDragging) return;
+                    const parent = el.offsetParent;
+                    if (!parent) return;
+                    const dx = clientX - startX;
+                    const dy = clientY - startY;
+                    const maxLeft = parent.clientWidth - el.offsetWidth + 12;
+                    const maxTop = parent.clientHeight - el.offsetHeight + 12;
+                    const newLeft = Math.max(-16, Math.min(maxLeft, origLeft + dx));
+                    const newTop = Math.max(-20, Math.min(maxTop, origTop + dy));
+                    el.style.left = `${newLeft}px`;
+                    el.style.top = `${newTop}px`;
+                    el.style.right = 'auto';
+                    el.style.bottom = 'auto';
+                };
+
+                const onEnd = async () => {
+                    if (!isDragging) return;
+                    isDragging = false;
+                    el.style.animation = '';
+                    const f = friendsDatabase[currentFriendKey];
+                    if (f) {
+                        f.theme[posKey] = {
+                            left: parseInt(el.style.left, 10),
+                            top: parseInt(el.style.top, 10)
+                        };
+                        await persistThemeToCloud(f);
+                    }
+                };
+
+                el.addEventListener('mousedown', (e) => {
+                    onStart(e.clientX, e.clientY);
+                });
+                window.addEventListener('mousemove', (e) => onMove(e.clientX, e.clientY));
+                window.addEventListener('mouseup', onEnd);
+
+                el.addEventListener('touchstart', (e) => {
+                    if (e.touches.length === 1) {
+                        onStart(e.touches[0].clientX, e.touches[0].clientY);
+                    }
+                }, { passive: true });
+                window.addEventListener('touchmove', (e) => {
+                    if (isDragging && e.touches.length === 1) {
+                        onMove(e.touches[0].clientX, e.touches[0].clientY);
+                    }
+                }, { passive: true });
+                window.addEventListener('touchend', onEnd);
+            };
+
+            makeDraggable('cornerMascotCard1', 'corner1Pos');
+            makeDraggable('cornerMascotCard2', 'corner2Pos');
+        }
+
+        // ==================== PER-FRIEND BACKGROUND THEME ====================
+        function applyFriendTheme() {
+            const f = friendsDatabase[currentFriendKey];
+            const bgLayer = document.getElementById('appBgLayer');
+            const overlay = document.getElementById('appBgOverlay');
+            if (!bgLayer || !overlay) return;
+
+            if (!f || !f.theme) {
+                bgLayer.style.backgroundImage = 'none';
+                bgLayer.style.backgroundColor = 'transparent';
+                overlay.style.backgroundColor = 'rgba(255, 250, 248, 0.45)';
+                renderCartoonMascots(null);
+                return;
+            }
+
+            if (f.theme.bgImage) {
+                bgLayer.style.backgroundImage = `url('${f.theme.bgImage}')`;
+                bgLayer.style.backgroundColor = f.theme.bgColor || '#fff8f6';
+            } else {
+                bgLayer.style.backgroundImage = 'none';
+                bgLayer.style.backgroundColor = f.theme.bgColor || '#fff8f6';
+            }
+            const alpha = (f.theme.overlayOpacity ?? 45) / 100;
+            overlay.style.backgroundColor = `rgba(255, 250, 248, ${alpha})`;
+            renderCartoonMascots(f.theme);
+        }
+
+        function openThemeModal() {
+            const f = friendsDatabase[currentFriendKey];
+            if (!f) {
+                document.getElementById('themeModal').classList.remove('hidden');
+                return;
+            }
+            const badge = document.getElementById('currentMascotNameBadge');
+            if (badge) badge.innerText = f.theme.mascotLabel || '藍星精靈';
+            const removeBgToggle = document.getElementById('mascotRemoveBgToggle');
+            if (removeBgToggle) removeBgToggle.checked = f.theme.mascotRemoveBg !== false;
+            const ySlider = document.getElementById('mascotHeaderYSlider');
+            const sSlider = document.getElementById('mascotSizeSlider');
+            if (ySlider) ySlider.value = f.theme.mascotHeaderTop ?? 2;
+            if (sSlider) sSlider.value = f.theme.mascotSize ?? 36;
+            const yVal = document.getElementById('mascotHeaderYVal');
+            const sVal = document.getElementById('mascotSizeVal');
+            if (yVal) yVal.innerText = `${f.theme.mascotHeaderTop ?? 2}px`;
+            if (sVal) sVal.innerText = `${f.theme.mascotSize ?? 36}px`;
+            document.getElementById('themeOverlaySlider').value = f.theme.overlayOpacity;
+            document.getElementById('themeOverlayValue').innerText = `${f.theme.overlayOpacity}%`;
+            document.getElementById('themeModal').classList.remove('hidden');
+        }
+
+        function closeThemeModal() {
+            document.getElementById('themeModal').classList.add('hidden');
+        }
+
+        async function applyPresetTheme(preset) {
+            const f = friendsDatabase[currentFriendKey];
+            if (!f) return;
+            if (preset === 'default') {
+                f.theme = { ...f.theme, bgImage: '', bgColor: '#fff8f6', overlayOpacity: 45, label: '蜜桃暖杏' };
+            } else if (preset === 'ocean') {
+                f.theme = { ...f.theme, bgImage: '', bgColor: '#e0f2fe', overlayOpacity: 40, label: '晴空海鹽' };
+            } else if (preset === 'sunset') {
+                f.theme = { ...f.theme, bgImage: '', bgColor: '#ffe4e6', overlayOpacity: 40, label: '落日甜橙' };
+            } else if (preset === 'forest') {
+                f.theme = { ...f.theme, bgImage: '', bgColor: '#d1fae5', overlayOpacity: 40, label: '抹茶森林' };
+            }
+            applyFriendTheme();
+            await persistThemeToCloud(f);
+            triggerPushNotification('手帳氛圍已換新 🎨', `已套用「${f.theme.label}」主題背景。`);
+        }
+
+        function handleThemeImageUpload(input) {
+            const file = input.files && input.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = async (e) => {
+                const f = friendsDatabase[currentFriendKey];
+                if (!f) return;
+                f.theme.bgImage = e.target.result;
+                f.theme.label = '自訂圖片';
+                applyFriendTheme();
+                await persistThemeToCloud(f);
+                triggerPushNotification('背景圖片已設定 ✨', '已換上你的專屬照片背景！');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function updateThemeOverlayOpacity(val) {
+            const f = friendsDatabase[currentFriendKey];
+            document.getElementById('themeOverlayValue').innerText = `${val}%`;
+            if (!f) return;
+            f.theme.overlayOpacity = parseInt(val, 10);
+            applyFriendTheme();
+            await persistThemeToCloud(f);
+        }
+
+        async function resetFriendTheme() {
+            const f = friendsDatabase[currentFriendKey];
+            if (!f) return;
+            f.theme = {
+                ...f.theme,
+                bgImage: '',
+                bgColor: '#fff8f6',
+                overlayOpacity: 45,
+                label: '蜜桃暖杏'
+            };
+            document.getElementById('themeOverlaySlider').value = 45;
+            document.getElementById('themeOverlayValue').innerText = '45%';
+            applyFriendTheme();
+            await persistThemeToCloud(f);
+            triggerPushNotification('已恢復預設主題', '手帳背景已重設為蜜桃暖杏風格。');
+        }
+
+        // ==================== UI RENDERING & NAVIGATION ====================
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+            const target = document.getElementById(`view-${tabName}`);
+            if (target) target.classList.remove('hidden');
+
+            document.querySelectorAll('.nav-item').forEach(btn => {
+                btn.classList.remove('text-violet-600');
+                btn.classList.add('text-slate-400');
+            });
+            const activeBtn = document.getElementById(`nav-${tabName}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-slate-400');
+                activeBtn.classList.add('text-violet-600');
+            }
+            renderAll();
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function renderFriendPills() {
+            const container = document.getElementById('friendPillsContainer');
+            if (!container) return;
+            const keys = Object.keys(friendsDatabase);
+            if (keys.length === 0) {
+                container.innerHTML = `<span class="text-[11px] text-slate-400 py-1">尚未連結任何好友 · 點擊右上角「加好友」輸入暗號</span>`;
+                return;
+            }
+            container.innerHTML = keys.map(key => {
+                const f = friendsDatabase[key];
+                const isActive = key === currentFriendKey;
+                const bothScoreAgreed = f.myScoreConsent && f.friendScoreConsent;
+                const lowBound = Math.max(40, Math.floor((f.score - 5) / 5) * 5);
+                const badgeScore = bothScoreAgreed ? `${f.score}分` : `${lowBound}~${Math.min(100, lowBound + 10)}分`;
+                return `
+                    <button onclick="selectFriend('${key}')" class="px-3.5 py-1.5 rounded-2xl text-xs font-bold whitespace-nowrap transition flex items-center gap-1.5 ${
+                        isActive
+                            ? 'bg-gradient-to-r from-violet-500 to-indigo-500 text-white shadow-xs'
+                            : 'bg-white/80 text-slate-600 hover:bg-white border border-violet-100'
+                    }">
+                        <span>${f.name}</span>
+                        <span class="text-[10px] opacity-80">${badgeScore}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectFriend(key) {
+            currentFriendKey = key;
+            renderAll();
+        }
+
+        // ==================== TAB 1: DASHBOARD & TREND CHART ====================
+        function setTrendRange(days) {
+            trendRangeDays = days;
+            const b7 = document.getElementById('btnRange7');
+            const b30 = document.getElementById('btnRange30');
+            if (b7 && b30) {
+                if (days === 7) {
+                    b7.className = 'px-2.5 py-1 rounded-lg bg-white text-violet-600 shadow-xs transition';
+                    b30.className = 'px-2.5 py-1 rounded-lg text-slate-500 hover:text-slate-700 transition';
+                } else {
+                    b30.className = 'px-2.5 py-1 rounded-lg bg-white text-violet-600 shadow-xs transition';
+                    b7.className = 'px-2.5 py-1 rounded-lg text-slate-500 hover:text-slate-700 transition';
+                }
+            }
+            renderDashboard();
+        }
+
+        async function toggleMyScoreConsent() {
+            const f = friendsDatabase[currentFriendKey];
+            if (!f || !firebaseUser) return;
+            f.myScoreConsent = !f.myScoreConsent;
+            renderDashboard();
+            renderFriendPills();
+
+            try {
+                await updateDoc(getPublicDoc('friendPairs', f.pairId), {
+                    [`scoreConsents.${firebaseUser.uid}`]: f.myScoreConsent,
+                    updatedAt: serverTimestamp()
+                });
+                triggerPushNotification(
+                    f.myScoreConsent ? '已同意公開今日默契真實數字 ✨' : '已切換回區間範圍保護 🔒',
+                    f.myScoreConsent && f.friendScoreConsent
+                        ? '雙方都已同意，現在可以看到彼此的精準分數囉！'
+                        : '等對方也點選同意後，就會自動顯示真實精準數字！'
+                );
+            } catch (e) {
+                console.warn('Score consent sync warning:', e);
+            }
+        }
+
+        function renderTrendChart(points, showExact) {
+            const container = document.getElementById('chartContainer');
+            if (!container) return;
+            const data = (points && points.length > 1) ? points : [82, 84, 85, 86, 87, 88, 88];
+            const width = 320;
+            const height = 110;
+            const padX = 16;
+            const padY = 18;
+            const minVal = 40;
+            const maxVal = 100;
+
+            const coords = data.map((val, idx) => {
+                const x = padX + (idx / (data.length - 1)) * (width - padX * 2);
+                const normalized = Math.max(0, Math.min(1, (val - minVal) / (maxVal - minVal)));
+                const y = height - padY - normalized * (height - padY * 2);
+                return { x, y, val };
+            });
+
+            const linePath = coords.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+            const areaPath = `${linePath} L ${coords[coords.length - 1].x.toFixed(1)} ${height - 6} L ${coords[0].x.toFixed(1)} ${height - 6} Z`;
+
+            const dotsSvg = coords.map((p, i) => {
+                const isLast = i === coords.length - 1;
+                return `
+                    <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${isLast ? 4.5 : 3}" fill="${isLast ? '#8b5cf6' : '#ffffff'}" stroke="#8b5cf6" stroke-width="2" />
+                    ${showExact && isLast ? `<text x="${p.x.toFixed(1)}" y="${(p.y - 8).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="#6d28d9">${p.val}</text>` : ''}
+                `;
+            }).join('');
+
+            container.innerHTML = `
+                <svg viewBox="0 0 ${width} ${height}" class="w-full h-full overflow-visible">
+                    <defs>
+                        <linearGradient id="echoesTrendGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#8b5cf6" stop-opacity="0.28"/>
+                            <stop offset="100%" stop-color="#8b5cf6" stop-opacity="0.0"/>
+                        </linearGradient>
+                    </defs>
+                    <path d="${areaPath}" fill="url(#echoesTrendGrad)" />
+                    <path d="${linePath}" fill="none" stroke="#8b5cf6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+                    ${dotsSvg}
+                </svg>
+            `;
+        }
+
+        function renderDashboard() {
+            const f = friendsDatabase[currentFriendKey];
+            if (!f) return;
+
+            const nameEl = document.getElementById('dashFriendName');
+            if (nameEl) nameEl.innerText = f.name;
+
+            const bothScoreAgreed = Boolean(f.myScoreConsent && f.friendScoreConsent);
+            const lowBound = Math.max(40, Math.floor((f.score - 5) / 5) * 5);
+            const highBound = Math.min(100, lowBound + 10);
+
+            const scoreEl = document.getElementById('dashScore');
+            const deltaEl = document.getElementById('dashDelta');
+            const consentStatusEl = document.getElementById('scoreConsentStatusLabel');
+            const consentSubEl = document.getElementById('scoreConsentSubLabel');
+            const consentBtn = document.getElementById('toggleScoreConsentBtn');
+
+            if (scoreEl) {
+                scoreEl.innerText = bothScoreAgreed ? `${f.score}` : `${lowBound} ~ ${highBound}`;
+            }
+            if (deltaEl) {
+                deltaEl.innerHTML = bothScoreAgreed
+                    ? `<i data-lucide="sparkles" class="w-3 h-3"></i> 雙方已解鎖真實精準分數`
+                    : `<i data-lucide="shield" class="w-3 h-3"></i> 模糊區間保護中`;
+            }
+            if (consentStatusEl) {
+                consentStatusEl.innerText = bothScoreAgreed
+                    ? '✨ 雙方已同意公開今日默契真實數字'
+                    : (f.myScoreConsent
+                        ? '⏳ 你已點頭同意，等待對方也同意揭曉'
+                        : '🔒 雙方同意後才顯示真實精準數字');
+            }
+            if (consentSubEl) {
+                consentSubEl.innerText = bothScoreAgreed
+                    ? '目前顯示你們彼此真實的心情溫度分數'
+                    : (f.friendScoreConsent
+                        ? '對方已經同意揭曉囉！你點選同意就能看到真實數字'
+                        : '目前僅顯示大約區間範圍，減輕數字壓力');
+            }
+            if (consentBtn) {
+                consentBtn.innerText = f.myScoreConsent ? '已同意（點擊取消）' : '同意公開真實數字';
+            }
+
+            const slider = document.getElementById('dailyScoreSlider');
+            if (slider) slider.value = f.score;
+            updateSliderLabel(f.score);
+
+            const series = trendRangeDays === 30 ? f.trend30 : f.trend7;
+            renderTrendChart(series, bothScoreAgreed);
+
+            const myPosInput = document.getElementById('myRelationshipText');
+            if (myPosInput && document.activeElement !== myPosInput) {
+                myPosInput.value = f.myRelationshipText || '';
+            }
+            const friendPosDisplay = document.getElementById('friendRelationshipTextDisplay');
+            if (friendPosDisplay) {
+                friendPosDisplay.innerText = f.friendRelationshipText || '對方還在思考怎麼形容你呢，稍等一下吧 💭';
+            }
+            const friendPosTime = document.getElementById('friendPositionUpdatedTime');
+            if (friendPosTime) {
+                friendPosTime.innerText = f.friendPositionUpdated || '即時同步';
+            }
+        }
+
+        function openDeleteFriendModal() {
+            const f = friendsDatabase[currentFriendKey];
+            if (!f) return;
+            const nameEl = document.getElementById('deleteTargetFriendName');
+            if (nameEl) nameEl.innerText = f.name;
+            document.getElementById('deleteFriendModal').classList.remove('hidden');
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function closeDeleteFriendModal() {
+            document.getElementById('deleteFriendModal').classList.add('hidden');
+        }
+
+        async function confirmDeleteCurrentFriend() {
+            const f = friendsDatabase[currentFriendKey];
+            if (!f) {
+                closeDeleteFriendModal();
+                return;
+            }
+            const btn = document.getElementById('confirmDeleteFriendBtn');
+            if (btn) btn.classList.add('opacity-60', 'pointer-events-none');
+
+            const deletedName = f.name;
+            const targetPairId = f.pairId;
+
+            try {
+                if (targetPairId && firebaseUser) {
+                    await deleteDoc(getPublicDoc('friendPairs', targetPairId));
+                }
+                delete friendsDatabase[targetPairId];
+                const remainingKeys = Object.keys(friendsDatabase);
+                currentFriendKey = remainingKeys.length > 0 ? remainingKeys[0] : null;
+                closeDeleteFriendModal();
+                renderAll();
+                triggerPushNotification('已刪除好友連線 👋', `已解除與「${deletedName}」的雙人小手帳連線。`);
+            } catch (e) {
+                console.warn('Delete friend warning:', e);
+                triggerPushNotification('刪除時遇到小狀況', '請確認網路連線正常後再試一次。');
+            } finally {
+                if (btn) btn.classList.remove('opacity-60', 'pointer-events-none');
+            }
+        }
+
+        function updateSliderLabel(val) {
+            const f = friendsDatabase[currentFriendKey];
+            const num = parseInt(val, 10);
+            const bothScoreAgreed = f && f.myScoreConsent && f.friendScoreConsent;
+            if (bothScoreAgreed) {
+                document.getElementById('myRatingValue').innerText = `${num} 分`;
+            } else {
+                const lowBound = Math.max(40, Math.floor((num - 5) / 5) * 5);
+                document.getElementById('myRatingValue').innerText = `${lowBound}~${Math.min(100, lowBound + 10)} 分`;
+            }
+        }
+
+        async function saveDailyRating() {
+            const f = friendsDatabase[currentFriendKey];
+            if (!f || !firebaseUser) return;
+            const val = parseInt(document.getElementById('dailyScoreSlider').value, 10);
+            f.score = val;
+            f.trend7 = [...f.trend7.slice(1), val];
+            f.trend30 = [...f.trend30.slice(1), val];
+            renderDashboard();
+            renderFriendPills();
+
+            try {
+                await updateDoc(getPublicDoc('friendPairs', f.pairId), {
+                    [`ratings.${firebaseUser.uid}`]: val,
+                    trend7: f.trend7,
+                    trend30: f.trend30,
+                    updatedAt: serverTimestamp()
+                });
+                triggerPushNotification('今日心情溫度已記下 💛', '已同步更新你們的默契曲線！');
+            } catch (e) {
+                console.warn('Save rating warning:', e);
+            }
+        }
+
+        async function saveMyRelationshipText() {
+            const f = friendsDatabase[currentFriendKey];
+            if (!f || !firebaseUser) return;
+            const txt = document.getElementById('myRelationshipText').value.trim();
+            f.myRelationshipText = txt;
+
+            const badge = document.getElementById('positionSavedBadge');
+            if (badge) {
+                badge.classList.remove('hidden');
+                setTimeout(() => badge.classList.add('hidden'), 2400);
+            }
+
+            try {
+                await updateDoc(getPublicDoc('friendPairs', f.pairId), {
+                    [`positions.${firebaseUser.uid}`]: txt,
+                    updatedAt: serverTimestamp()
+                });
+                triggerPushNotification('真心話已同步 ✨', '好朋友打開手帳就能看見你寫的話囉！');
+            } catch (e) {
+                console.warn('Save position text warning:', e);
+            }
+        }
+
+        // ==================== GENTLE WORD POLISHING HELPER ====================
+        function softenExpression(rawText) {
+            let text = (rawText || '').trim();
+            if (!text) return '';
+
+            // 1. 深度整句語意重寫（針對容易引起反感、指責或情緒壓力的句子，轉化為「我訊息」與同理表達）
+            const fullSentenceRewrites = [
+                {
+                    test: /(不停|一直|成日|總是).*(說|講|抱怨).*(煩|負面|負能量)|影響.*心情/i,
+                    rewrite: '感覺你今天也累積了不少壓力、很需要找個出口抒發；不過我今天精神稍微有點透支，怕沒辦法好好接住你的情緒，我們先各自喘口氣、等放鬆一點再聊好嗎？💛'
+                },
+                {
+                    test: /(你)?(好|很|太)煩|別再(說|講|吵)了|閉嘴/i,
+                    rewrite: '我現在腦袋有點轉不過來、需要一點安靜的空間整理思緒，等我緩過來再好好聽你說，謝謝你的體諒 🌿'
+                },
+                {
+                    test: /你(都|一直|成日|總是)?沒回(我)?(訊息)?|已讀不回|不回訊息/i,
+                    rewrite: '最近看你好像忙得不可開交，沒能跟你聊上幾句有點想念，等你忙完有空的時候我們再慢慢聊 ✨'
+                },
+                {
+                    test: /是不是不想理我|不理我|冷淡|疏遠/i,
+                    rewrite: '最近感覺我們互動比平常少了一點，我心裡有點小在意，怕自己是不是哪裡無意間打擾到你了 🌷'
+                },
+                {
+                    test: /隨便你|無所謂|你開心就好|愛怎樣就怎樣/i,
+                    rewrite: '這件事我其實都可以配合，重點是希望你也能覺得輕鬆自在，你看怎麼安排最順心就怎麼做吧 😊'
+                },
+                {
+                    test: /你(每次|成日|總是|永遠)都這樣|又來了/i,
+                    rewrite: '每次遇到這樣的情況時，我心裡都會有一點點卡住，希望我們可以一起找個兩個人都舒服的相處方式 💫'
+                },
+                {
+                    test: /遲到|等(了)?(好|很)久|放鴿子/i,
+                    rewrite: '剛才等的時候有點擔心你路上是不是遇到狀況，下次如果會晚一點點，提前跟我說一聲我就更安心囉 🕰️'
+                },
+                {
+                    test: /生氣|不爽|火大|討厭你/i,
+                    rewrite: '這件事讓我心裡有點悶悶的、不太好受，我想先冷靜消化一下情緒，再心平氣和地跟你分享我的感受 🍃'
+                }
+            ];
+
+            for (const rule of fullSentenceRewrites) {
+                if (rule.test.test(text)) {
+                    return rule.rewrite;
+                }
+            }
+
+            // 2. 針對複合句型做逐段軟化與「你→我」視角轉換
+            let transformed = text
+                .replace(/你(今天|最近|剛才)?不停(地)?/g, '感覺你$1一直很想表達，不過')
+                .replace(/真的很影響我(的)?心情/g, '我今天自己的狀態比較容易受波動，怕會不小心把疲累帶給彼此')
+                .replace(/影響我(的)?心情/g, '讓我心裡稍微有點緊繃，需要一點空間緩一緩')
+                .replace(/你太自私|只顧自己/g, '我希望我的感受也能被多看見一點點')
+                .replace(/你根本不懂|你都不懂/g, '也許我剛才沒有把心裡的想法表達得很清楚，我想換個方式跟你分享')
+                .replace(/為什麼你(不|要)/g, '如果可以的話，我會很希望我們能試著')
+                .replace(/你應該|你必須/g, '如果能這樣做的話，我會覺得很暖心：')
+                .replace(/算了/g, '我們先各自休息一下，等心情放鬆點再聊吧');
+
+            if (transformed === text) {
+                // 若原句沒有命中特定負面關鍵詞，則將生硬陳述修飾為溫和開放的溝通句式
+                const cleaned = text.replace(/[。！!？?]+$/, '');
+                transformed = `想跟你分享一下我心裡的感受：${cleaned}，希望這樣說不會讓你覺得有壓力 ✨`;
+            } else if (!/[。！～✨💛🌷😊🌿💫]$/.test(transformed)) {
+                transformed += ' ✨';
+            }
+
+            return transformed;
+        }
+
+        function polishFeedbackText() {
+            const input = document.getElementById('feedbackInput');
+            if (!input) return;
+            const raw = input.value.trim();
+            if (!raw) {
+                triggerPushNotification('先寫幾句心裡話吧 ✍️', '輸入你想表達的內容後，再按「修飾字眼」就能幫你潤飾成暖心語氣哦！');
+                return;
+            }
+            input.value = softenExpression(raw);
+            triggerPushNotification('已幫你換成溫柔的說法 ✨', '句子已經調整為體貼不傷感情的表達方式囉！');
+        }
+
+        function polishMediationText() {
+            const input = document.getElementById('mediationInput');
+            if (!input) return;
+            const raw = input.value.trim();
+            if (!raw) {
+                triggerPushNotification('先輸入想說的話吧 💬', '打好草稿後按「修飾字眼」，我們幫你潤飾得更柔和！');
+                return;
+            }
+            input.value = softenExpression(raw);
+            triggerPushNotification('語氣潤飾完成 ✨', '已幫你把句子變得更溫暖好聽，按送出即可！');
+        }
+
+        // ==================== TAB 2: BLIND SPOT & HONEST FEEDBACK ====================
+        function toggleHonestMode() {
+            const toggle = document.getElementById('honestModeToggle');
+            honestModeEnabled = toggle ? toggle.checked : true;
+            renderBlindSpots();
+        }
+
+        function renderBlindSpots() {
+            const f = friendsDatabase[currentFriendKey];
+            const container = document.getElementById('blindSpotContent');
+            if (!container) return;
+            if (!f) {
+                container.innerHTML = '';
+                return;
+            }
+            if (!honestModeEnabled) {
+                container.innerHTML = `
+                    <div class="bg-white/80 rounded-3xl p-6 text-center border border-dashed border-amber-200 space-y-1">
+                        <p class="text-xs font-bold text-amber-800">坦白小紙條目前休息中 🌙</p>
+                        <p class="text-[11px] text-amber-600/80">打開上方開關就能查看彼此投遞的溫柔小提醒哦！</p>
+                    </div>
+                `;
+                return;
+            }
+            container.innerHTML = (f.blindSpots || []).map((item, idx) => {
+                const isMine = Boolean(firebaseUser && item.senderUid === firebaseUser.uid);
+                return `
+                <div class="bg-white/90 backdrop-blur-md rounded-3xl p-4 sm:p-5 shadow-sm border border-white space-y-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs sm:text-sm font-bold text-slate-800">🌼 ${item.title}</span>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <span class="text-[10px] font-bold text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-full">${item.type}</span>
+                            ${isMine ? `
+                                <button onclick="recallBlindSpotNote(${idx})" class="text-[10px] font-bold text-rose-500 hover:text-rose-600 bg-rose-50 hover:bg-rose-100 px-2 py-0.5 rounded-full transition" title="收回這張小紙條">
+                                    收回
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                    <p class="text-xs text-slate-600 leading-relaxed">${item.desc}</p>
+                </div>
+            `;
+            }).join('');
+        }
+
+        async function recallBlindSpotNote(index) {
+            const f = friendsDatabase[currentFriendKey];
+            if (!f || !firebaseUser) return;
+            const target = (f.blindSpots || [])[index];
+            if (!target || target.senderUid !== firebaseUser.uid) return;
+
+            const updatedList = f.blindSpots.filter((_, idx) => idx !== index);
+            f.blindSpots = updatedList;
+            renderBlindSpots();
+
+            try {
+                await updateDoc(getPublicDoc('friendPairs', f.pairId), {
+                    blindSpots: updatedList,
+                    updatedAt: serverTimestamp()
+                });
+                triggerPushNotification('已收回小紙條 🍃', '這張小紙條已從雙方的信箱中撤回刪除。');
+            } catch (e) {
+                console.warn('Recall note warning:', e);
+            }
+        }
+
+        async function submitAnonymousFeedback() {
+            const f = friendsDatabase[currentFriendKey];
+            const input = document.getElementById('feedbackInput');
+            const text = input.value.trim();
+            if (!f || !text || !firebaseUser) {
+                triggerPushNotification('寫點內容再投遞吧 📮', '請先在信箱裡寫下你想說的小紙條哦！');
+                return;
+            }
+
+            const newBlindSpot = {
+                title: '來自好友的溫柔小紙條',
+                type: '剛收到 ✨',
+                color: 'amber',
+                desc: text,
+                senderUid: firebaseUser.uid
+            };
+            const updatedList = [newBlindSpot, ...(f.blindSpots || [])];
+            f.blindSpots = updatedList;
+            input.value = '';
+            renderBlindSpots();
+
+            try {
+                await updateDoc(getPublicDoc('friendPairs', f.pairId), {
+                    blindSpots: updatedList,
+                    updatedAt: serverTimestamp()
+                });
+                triggerPushNotification('小紙條已投遞 📮', '已經放進你們的溫柔小信箱囉！');
+            } catch (e) {
+                console.warn('Feedback sync warning:', e);
+            }
+        }
+
+        // ==================== TAB 3: MUTUAL COMMUNICATION ====================
+        async function toggleMyCommunicationConsent() {
+            const f = friendsDatabase[currentFriendKey];
+            if (!f || !firebaseUser) return;
+            f.myConsent = !f.myConsent;
+            renderMediation();
+
+            try {
+                await updateDoc(getPublicDoc('friendPairs', f.pairId), {
+                    [`consents.${firebaseUser.uid}`]: f.myConsent,
+                    updatedAt: serverTimestamp()
+                });
+                triggerPushNotification(
+                    f.myConsent ? '已開啟悄悄話邀請 ✨' : '已暫時關閉悄悄話狀態',
+                    f.myConsent && f.friendConsent
+                        ? '雙方都點頭囉！現在可以放心聊天了 💬'
+                        : '等對方也按下「想聊聊」之後，小房間就會自動開啟！'
+                );
+            } catch (e) {
+                console.warn('Consent sync warning:', e);
+            }
+        }
+
+        function renderMediation() {
+            const f = friendsDatabase[currentFriendKey];
+            if (!f) return;
+
+            const myStatusEl = document.getElementById('myConsentStatusText');
+            const friendStatusEl = document.getElementById('friendConsentStatusText');
+            const toggleBtn = document.getElementById('toggleConsentBtn');
+            const lockedBox = document.getElementById('mediationLockedBox');
+            const unlockedBox = document.getElementById('mediationUnlockedBox');
+
+            myStatusEl.innerText = f.myConsent ? '已點頭想聊聊 ✨' : '還沒點開啟';
+            myStatusEl.className = f.myConsent ? 'text-xs font-bold text-emerald-600' : 'text-xs font-bold text-slate-700';
+
+            friendStatusEl.innerText = f.friendConsent ? '對方也點頭了 ✨' : '等待對方點頭';
+            friendStatusEl.className = f.friendConsent ? 'text-xs font-bold text-emerald-600' : 'text-xs font-bold text-slate-700';
+
+            toggleBtn.innerHTML = f.myConsent
+                ? `<i data-lucide="check-circle" class="w-4 h-4"></i> 我已開啟（點擊可先休息）`
+                : `<i data-lucide="sparkles" class="w-4 h-4"></i> 我準備好跟對方聊聊了`;
+
+            if (f.myConsent && f.friendConsent) {
+                lockedBox.classList.add('hidden');
+                unlockedBox.classList.remove('hidden');
+                const chatBox = document.getElementById('chatMessages');
+                chatBox.innerHTML = (f.messages || []).length === 0
+                    ? `<p class="text-center text-xs text-slate-400 py-6">小房間剛打開，傳第一句悄悄話吧 💬</p>`
+                    : f.messages.map((m, idx) => `
+                        <div class="flex flex-col ${m.sender === 'me' ? 'items-end' : 'items-start'} gap-1">
+                            <div class="flex items-end gap-1.5 max-w-[85%] ${m.sender === 'me' ? 'flex-row-reverse' : 'flex-row'}">
+                                <div class="px-3.5 py-2.5 rounded-2xl text-xs leading-relaxed ${
+                                    m.sender === 'me'
+                                        ? 'bg-gradient-to-r from-violet-500 to-indigo-500 text-white rounded-br-sm'
+                                        : 'bg-slate-100 text-slate-700 rounded-bl-sm'
+                                }">
+                                    ${m.text}
+                                </div>
+                                ${m.sender === 'me' ? `
+                                    <button onclick="recallMediationMessage(${idx})" class="text-[10px] font-bold text-slate-400 hover:text-rose-500 px-1.5 py-0.5 rounded-lg hover:bg-rose-50 transition shrink-0" title="收回這則訊息">
+                                        收回
+                                    </button>
+                                ` : ''}
+                            </div>
+                        </div>
+                    `).join('');
+                chatBox.scrollTop = chatBox.scrollHeight;
+            } else {
+                lockedBox.classList.remove('hidden');
+                unlockedBox.classList.add('hidden');
+            }
+        }
+
+        async function recallMediationMessage(index) {
+            const f = friendsDatabase[currentFriendKey];
+            if (!f || !firebaseUser) return;
+            const target = (f.messages || [])[index];
+            if (!target || target.sender !== 'me') return;
+
+            const updatedMsgs = f.messages.filter((_, idx) => idx !== index);
+            f.messages = updatedMsgs;
+            renderMediation();
+
+            try {
+                await updateDoc(getPublicDoc('friendPairs', f.pairId), {
+                    messages: updatedMsgs.map(m => ({
+                        id: m.id || `msg_${Date.now()}`,
+                        senderUid: m.sender === 'me' ? firebaseUser.uid : f.otherUid,
+                        text: m.text
+                    })),
+                    updatedAt: serverTimestamp()
+                });
+                triggerPushNotification('訊息已收回 🍃', '已從雙方的悄悄話小房間中刪除該則訊息。');
+            } catch (e) {
+                console.warn('Recall message warning:', e);
+            }
+        }
+
+        async function sendMediationMessage() {
+            const f = friendsDatabase[currentFriendKey];
+            const input = document.getElementById('mediationInput');
+            const text = input.value.trim();
+            if (!f || !text || !firebaseUser) return;
+
+            const newMsg = {
+                id: `msg_${Date.now()}`,
+                senderUid: firebaseUser.uid,
+                sender: 'me',
+                text
+            };
+            const updatedMsgs = [...(f.messages || []), newMsg];
+            f.messages = updatedMsgs;
+            input.value = '';
+            renderMediation();
+
+            try {
+                await updateDoc(getPublicDoc('friendPairs', f.pairId), {
+                    messages: updatedMsgs.map(m => ({
+                        id: m.id || `msg_${Date.now()}`,
+                        senderUid: m.sender === 'me' ? firebaseUser.uid : f.otherUid,
+                        text: m.text
+                    })),
+                    updatedAt: serverTimestamp()
+                });
+            } catch (e) {
+                console.warn('Send message warning:', e);
+            }
+        }
+
+        function sendGentleIcebreaker() {
+            const greetings = [
+                '最近過得還好嗎？突然想到你，就來打個招呼 ✨',
+                '好久沒好好聊天啦，這週有空一起喝杯飲料嗎？🧋',
+                '謝謝你一直這麼懂我，有你這個朋友真的很開心 🧸'
+            ];
+            document.getElementById('mediationInput').value = greetings[Math.floor(Math.random() * greetings.length)];
+            sendMediationMessage();
+        }
+
+        // ==================== TAB 4: SHARED & PRIVATE PHOTO ALBUM ====================
+        function setPhotoFilter(filter) {
+            currentPhotoFilter = filter;
+            const bShared = document.getElementById('btnFilterShared');
+            const bPrivate = document.getElementById('btnFilterPrivate');
+            if (filter === 'shared') {
+                bShared.className = 'py-2 rounded-xl bg-violet-500 text-white shadow-xs transition flex items-center justify-center gap-1.5';
+                bPrivate.className = 'py-2 rounded-xl text-slate-500 hover:text-slate-700 transition flex items-center justify-center gap-1.5';
+            } else {
+                bPrivate.className = 'py-2 rounded-xl bg-rose-500 text-white shadow-xs transition flex items-center justify-center gap-1.5';
+                bShared.className = 'py-2 rounded-xl text-slate-500 hover:text-slate-700 transition flex items-center justify-center gap-1.5';
+            }
+            renderPhotos();
+        }
+
+        function renderPhotos() {
+            const f = friendsDatabase[currentFriendKey];
+            const grid = document.getElementById('photoGalleryGrid');
+            if (!grid) return;
+            if (!f) {
+                grid.innerHTML = '';
+                return;
+            }
+
+            const filtered = (f.photos || []).filter(p => p.visibility === currentPhotoFilter);
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full bg-white/80 rounded-3xl p-8 text-center border border-dashed border-violet-200 space-y-1.5">
+                        <p class="text-xs font-bold text-slate-600">這裡還沒有拍立得照片哦 📸</p>
+                        <p class="text-[11px] text-slate-400">點擊右上角「放新照片」，記錄你們的美好瞬間吧！</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(photo => `
+                <div class="bg-white p-2.5 pb-3.5 rounded-2xl shadow-sm border border-slate-100 space-y-2">
+                    <div class="aspect-square rounded-xl overflow-hidden bg-slate-100">
+                        <img src="${photo.url}" alt="回憶照片" class="w-full h-full object-cover">
+                    </div>
+                    <p class="text-xs font-bold text-slate-700 line-clamp-2 px-0.5">${photo.caption || '美好的一天 ✨'}</p>
+                    <p class="text-[10px] text-slate-400 px-0.5">${photo.date || '剛剛'}</p>
+                </div>
+            `).join('');
+        }
+
+        function openAddPhotoModal() {
+            pendingPhotoDataUrl = '';
+            document.getElementById('photoFileInput').value = '';
+            document.getElementById('newPhotoCaption').value = '';
+            document.getElementById('photoPreviewWrapper').classList.add('hidden');
+            document.getElementById('addPhotoModal').classList.remove('hidden');
+        }
+
+        function closeAddPhotoModal() {
+            document.getElementById('addPhotoModal').classList.add('hidden');
+        }
+
+        function handlePhotoFileSelect(input) {
+            const file = input.files && input.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    const maxDim = 640;
+                    let w = img.width, h = img.height;
+                    if (w > h && w > maxDim) { h = Math.round((h * maxDim) / w); w = maxDim; }
+                    else if (h > maxDim) { w = Math.round((w * maxDim) / h); h = maxDim; }
+                    canvas.width = w;
+                    canvas.height = h;
+                    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                    pendingPhotoDataUrl = canvas.toDataURL('image/jpeg', 0.8);
+                    document.getElementById('photoPreviewImg').src = pendingPhotoDataUrl;
+                    document.getElementById('photoPreviewWrapper').classList.remove('hidden');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function saveNewPhoto() {
+            const f = friendsDatabase[currentFriendKey];
+            if (!f || !firebaseUser) return;
+            if (!pendingPhotoDataUrl) {
+                triggerPushNotification('請先選擇照片 📸', '挑選一張喜歡的照片再放進相簿哦！');
+                return;
+            }
+            const caption = document.getElementById('newPhotoCaption').value.trim() || '我們的小回憶 ✨';
+            const visRadio = document.querySelector('input[name="photoVis"]:checked');
+            const visibility = visRadio ? visRadio.value : 'shared';
+
+            const newPhoto = {
+                url: pendingPhotoDataUrl,
+                caption,
+                visibility,
+                ownerUid: firebaseUser.uid,
+                date: new Date().toLocaleDateString('zh-TW')
+            };
+
+            const updatedPhotos = [newPhoto, ...(f.photos || [])];
+            f.photos = updatedPhotos;
+            closeAddPhotoModal();
+            setPhotoFilter(visibility);
+
+            try {
+                await updateDoc(getPublicDoc('friendPairs', f.pairId), {
+                    photos: updatedPhotos,
+                    updatedAt: serverTimestamp()
+                });
+                triggerPushNotification(
+                    visibility === 'shared' ? '雙人拍立得已同步 📸' : '已放進你的秘密相簿 🔒',
+                    visibility === 'shared' ? '好朋友現在也能看到這張照片囉！' : '這張照片只有你本人看得到。'
+                );
+            } catch (e) {
+                console.warn('Save photo warning:', e);
+            }
+        }
+
+        // ==================== TAB 4.5: PERSONAL DIARY SPACE ====================
+        const DIARY_TEMPLATES = {
+            daily3: "☀️ 今天天氣如何：\n1. 今天最讓我開心的一件小事：\n2. 今天學到或感受到什麼：\n3. 明天想給自己的一句鼓勵：",
+            gratitude: "🌷 今天想謝謝的人或事：\n• 為什麼這件事讓我覺得很溫暖：\n• 此刻心裡的小確幸指數（1~10分）：",
+            mood: "🌙 此刻我的真實心情是：\n• 是什麼事情讓我產生這樣的感覺？\n• 如果好朋友遇到同樣的事，我會怎麼安慰他？",
+            friend: "💌 今天突然想起了哪位朋友：\n• 想跟他分享的一件日常趣事：\n• 那些不好意思直接說出口的感謝："
+        };
+
+        const DIARY_CORNER_DOODLES = {
+            sun: {
+                label: '晴朗小太陽',
+                svg: `<svg viewBox="0 0 64 64" class="w-12 h-12 shrink-0"><circle cx="32" cy="32" r="14" fill="#fbbf24"/><g stroke="#f59e0b" stroke-width="3" stroke-linecap="round"><line x1="32" y1="6" x2="32" y2="12"/><line x1="32" y1="52" x2="32" y2="58"/><line x1="6" y1="32" x2="12" y2="32"/><line x1="52" y1="32" x2="58" y2="32"/><line x1="14" y1="14" x2="18" y2="18"/><line x1="46" y1="46" x2="50" y2="50"/><line x1="50" y1="14" x2="46" y2="18"/><line x1="18" y1="46" x2="14" y2="50"/></g><circle cx="28" cy="30" r="1.6" fill="#78350f"/><circle cx="36" cy="30" r="1.6" fill="#78350f"/><path d="M29 35 Q32 38 35 35" stroke="#78350f" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>`
+            },
+            rain: {
+                label: '軟綿小雨雲',
+                svg: `<svg viewBox="0 0 64 64" class="w-12 h-12 shrink-0"><path d="M18 38 H46 A10 10 0 0 0 44 18 A13 13 0 0 0 20 21 A9 9 0 0 0 18 38 Z" fill="#bae6fd" stroke="#7dd3fc" stroke-width="2"/><line x1="23" y1="44" x2="20" y2="52" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round"/><line x1="33" y1="44" x2="30" y2="52" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round"/><line x1="43" y1="44" x2="40" y2="52" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round"/></svg>`
+            },
+            moon: {
+                label: '星夜彎月',
+                svg: `<svg viewBox="0 0 64 64" class="w-12 h-12 shrink-0"><path d="M38 12 A18 18 0 1 0 50 42 A14 14 0 1 1 38 12 Z" fill="#fde047" stroke="#facc15" stroke-width="1.5"/><circle cx="46" cy="18" r="2" fill="#a855f7"/><circle cx="52" cy="28" r="1.6" fill="#f472b6"/></svg>`
+            },
+            coffee: {
+                label: '暖心小下午茶',
+                svg: `<svg viewBox="0 0 64 64" class="w-12 h-12 shrink-0"><rect x="16" y="26" width="26" height="22" rx="6" fill="#fed7aa" stroke="#fb923c" stroke-width="2"/><path d="M42 30 H47 A5 5 0 0 1 47 40 H42" fill="none" stroke="#fb923c" stroke-width="2.5"/><path d="M23 19 Q25 14 23 10" fill="none" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"/><path d="M31 19 Q33 14 31 10" fill="none" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"/></svg>`
+            },
+            flower: {
+                label: '療癒小花朵',
+                svg: `<svg viewBox="0 0 64 64" class="w-12 h-12 shrink-0"><line x1="32" y1="34" x2="32" y2="56" stroke="#34d399" stroke-width="3" stroke-linecap="round"/><path d="M32 46 Q22 42 20 48 Q26 52 32 46" fill="#6ee7b7"/><circle cx="32" cy="18" r="6" fill="#fda4af"/><circle cx="32" cy="34" r="6" fill="#fda4af"/><circle cx="24" cy="26" r="6" fill="#fda4af"/><circle cx="40" cy="26" r="6" fill="#fda4af"/><circle cx="32" cy="26" r="5" fill="#fde047"/></svg>`
+            }
+        };
+
+        function detectDiaryDoodleKey(text) {
+            const t = (text || '').toLowerCase();
+            if (/雨|陰天|難過|哭|低落|烏雲|悶/.test(t)) return 'rain';
+            if (/夜|晚安|星星|月亮|睡|失眠|夢/.test(t)) return 'moon';
+            if (/咖啡|奶茶|甜點|吃|下午茶|美食|蛋糕/.test(t)) return 'coffee';
+            if (/晴|太陽|陽光|好天氣|開心|快樂|幸福|笑/.test(t)) return 'sun';
+            return 'flower';
+        }
+
+        function applyDiaryTemplate(tplKey) {
+            const tpl = DIARY_TEMPLATES[tplKey];
+            const textarea = document.getElementById('diaryTextInput');
+            if (!tpl || !textarea) return;
+            setDiaryEntryMode('text');
+            textarea.value = tpl;
+            textarea.focus();
+            triggerPushNotification('已套用日記模板 ✍️', '跟著提問寫下今天的心情吧！');
+        }
+
+        function getTodayDateKey() {
+            const now = new Date();
+            return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        }
+
+        function setDiaryEntryMode(mode) {
+            diaryEntryMode = mode;
+            const btns = {
+                text: document.getElementById('diaryModeTextBtn'),
+                photo: document.getElementById('diaryModePhotoBtn'),
+                draw: document.getElementById('diaryModeDrawBtn')
+            };
+            Object.entries(btns).forEach(([k, btn]) => {
+                if (!btn) return;
+                btn.className = k === mode
+                    ? 'py-2 rounded-xl bg-white text-violet-600 shadow-xs transition'
+                    : 'py-2 rounded-xl text-slate-500 hover:text-slate-700 transition';
+            });
+
+            document.getElementById('diaryIllustrationOptionBox').classList.toggle('hidden', mode !== 'text');
+            document.getElementById('diaryPhotoBox').classList.toggle('hidden', mode !== 'photo');
+            document.getElementById('diaryDrawBox').classList.toggle('hidden', mode !== 'draw');
+
+            if (mode === 'draw') {
+                setTimeout(resizeDiaryCanvas, 40);
+            }
+        }
+
+        function handleDiaryPhotoSelect(input) {
+            const file = input.files && input.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    const maxDim = 640;
+                    let w = img.width, h = img.height;
+                    if (w > h && w > maxDim) { h = Math.round((h * maxDim) / w); w = maxDim; }
+                    else if (h > maxDim) { w = Math.round((w * maxDim) / h); h = maxDim; }
+                    canvas.width = w;
+                    canvas.height = h;
+                    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                    pendingDiaryPhotoUrl = canvas.toDataURL('image/jpeg', 0.8);
+                    document.getElementById('diaryPhotoPreviewImg').src = pendingDiaryPhotoUrl;
+                    document.getElementById('diaryPhotoPreviewWrap').classList.remove('hidden');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function setDiaryBrushColor(color) {
+            diaryBrushColor = color;
+        }
+
+        function resizeDiaryCanvas() {
+            const canvas = document.getElementById('diaryDrawingCanvas');
+            if (!canvas) return;
+            const rect = canvas.parentElement.getBoundingClientRect();
+            if (rect.width > 0 && rect.height > 0) {
+                canvas.width = rect.width;
+                canvas.height = rect.height;
+            }
+        }
+
+        function clearDiaryCanvas() {
+            const canvas = document.getElementById('diaryDrawingCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            diaryHasDrawn = false;
+        }
+
+        function initDiaryDrawingCanvas() {
+            const canvas = document.getElementById('diaryDrawingCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            let drawing = false;
+
+            const getCoords = (e) => {
+                const rect = canvas.getBoundingClientRect();
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                return { x: clientX - rect.left, y: clientY - rect.top };
+            };
+
+            const startDraw = (e) => {
+                drawing = true;
+                diaryHasDrawn = true;
+                const { x, y } = getCoords(e);
+                ctx.beginPath();
+                ctx.moveTo(x, y);
+                ctx.strokeStyle = diaryBrushColor;
+                ctx.lineWidth = 3.2;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+            };
+
+            const moveDraw = (e) => {
+                if (!drawing) return;
+                const { x, y } = getCoords(e);
+                ctx.lineTo(x, y);
+                ctx.stroke();
+            };
+
+            const endDraw = () => {
+                drawing = false;
+            };
+
+            canvas.addEventListener('mousedown', startDraw);
+            canvas.addEventListener('mousemove', moveDraw);
+            window.addEventListener('mouseup', endDraw);
+            canvas.addEventListener('touchstart', startDraw, { passive: true });
+            canvas.addEventListener('touchmove', moveDraw, { passive: true });
+            window.addEventListener('touchend', endDraw);
+        }
+
+        function subscribeToPersonalDiaries() {
+            if (!firebaseUser) return;
+            if (unsubPersonalDiaries) unsubPersonalDiaries();
+            const diaryDocRef = getPublicDoc('personalDiaries', firebaseUser.uid);
+            unsubPersonalDiaries = onSnapshot(diaryDocRef, (snap) => {
+                if (snap.exists()) {
+                    personalDiaryEntries = snap.data().entries || [];
+                } else {
+                    personalDiaryEntries = [];
+                }
+                renderPersonalDiaries();
+            }, (err) => {
+                console.warn('Personal diary listener warning:', err);
+            });
+        }
+
+        async function savePersonalDiaryEntry() {
+            if (!firebaseUser) return;
+            const text = document.getElementById('diaryTextInput').value.trim();
+            const includeIllust = document.getElementById('diaryAutoIllustToggle').checked;
+            let mediaType = 'none';
+            let mediaUrl = '';
+            let doodleKey = '';
+
+            if (diaryEntryMode === 'photo') {
+                if (!pendingDiaryPhotoUrl) {
+                    triggerPushNotification('請先選擇一張照片 📷', '在拍照分頁選擇照片後再收進日記本哦！');
+                    return;
+                }
+                mediaType = 'photo';
+                mediaUrl = pendingDiaryPhotoUrl;
+            } else if (diaryEntryMode === 'draw') {
+                const canvas = document.getElementById('diaryDrawingCanvas');
+                if (!diaryHasDrawn || !canvas) {
+                    triggerPushNotification('畫布還是空白的哦 🎨', '用手指或滑鼠畫點小塗鴉再儲存吧！');
+                    return;
+                }
+                mediaType = 'drawing';
+                mediaUrl = canvas.toDataURL('image/png');
+            } else {
+                if (!text) {
+                    triggerPushNotification('寫幾句心情再儲存吧 ✍️', '日記內容不能空白哦！');
+                    return;
+                }
+                if (includeIllust) {
+                    mediaType = 'doodle';
+                    doodleKey = detectDiaryDoodleKey(text);
+                }
+            }
+
+            const newEntry = {
+                id: `diary_${Date.now()}`,
+                text: text || (mediaType === 'drawing' ? '今日手繪心情塗鴉 🎨' : '今日隨手拍 📸'),
+                mediaType,
+                mediaUrl,
+                doodleKey,
+                createdDateKey: getTodayDateKey(),
+                date: new Date().toLocaleString('zh-TW', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+            };
+
+            const updated = [newEntry, ...personalDiaryEntries];
+            personalDiaryEntries = updated;
+            document.getElementById('diaryTextInput').value = '';
+            pendingDiaryPhotoUrl = '';
+            document.getElementById('diaryPhotoFileInput').value = '';
+            document.getElementById('diaryPhotoPreviewWrap').classList.add('hidden');
+            clearDiaryCanvas();
+            renderPersonalDiaries();
+
+            try {
+                await setDoc(getPublicDoc('personalDiaries', firebaseUser.uid), {
+                    uid: firebaseUser.uid,
+                    entries: updated,
+                    updatedAt: serverTimestamp()
+                }, { merge: true });
+                triggerPushNotification('日記已收進個人空間 🌷', '這篇日記只有你本人看得到哦！');
+            } catch (e) {
+                console.warn('Save personal diary warning:', e);
+            }
+        }
+
+        async function deleteTodayDiaryEntry(entryId) {
+            if (!firebaseUser) return;
+            const todayKey = getTodayDateKey();
+            const target = personalDiaryEntries.find(e => e.id === entryId);
+            if (!target || target.createdDateKey !== todayKey) return;
+
+            const updated = personalDiaryEntries.filter(e => e.id !== entryId);
+            personalDiaryEntries = updated;
+            renderPersonalDiaries();
+
+            try {
+                await setDoc(getPublicDoc('personalDiaries', firebaseUser.uid), {
+                    uid: firebaseUser.uid,
+                    entries: updated,
+                    updatedAt: serverTimestamp()
+                }, { merge: true });
+                triggerPushNotification('已刪除今天的這篇日記 🍃', '你可以隨時重新寫下一篇新日記哦！');
+            } catch (e) {
+                console.warn('Delete diary warning:', e);
+            }
+        }
+
+        function renderPersonalDiaries() {
+            const listEl = document.getElementById('personalDiaryList');
+            const badgeEl = document.getElementById('diaryCountBadge');
+            if (badgeEl) badgeEl.innerText = `${personalDiaryEntries.length} 篇日記`;
+            if (!listEl) return;
+
+            if (personalDiaryEntries.length === 0) {
+                listEl.innerHTML = `
+                    <div class="col-span-full bg-white/80 rounded-3xl p-8 text-center border border-dashed border-violet-200 space-y-1.5">
+                        <p class="text-xs font-bold text-slate-600">個人空間還是空的哦 🌱</p>
+                        <p class="text-[11px] text-slate-400">在左邊套用提問模板寫日記、傳照片或畫個小塗鴉，紀錄只屬於你的日常吧！</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const todayKey = getTodayDateKey();
+
+            listEl.innerHTML = personalDiaryEntries.map(entry => {
+                let topMediaHtml = '';
+                let sideDoodleHtml = '';
+                const isToday = entry.createdDateKey === todayKey;
+
+                if (entry.mediaType === 'photo' && entry.mediaUrl) {
+                    topMediaHtml = `<img src="${entry.mediaUrl}" alt="日記照片" class="w-full h-36 object-cover rounded-2xl border border-slate-100">`;
+                } else if (entry.mediaType === 'drawing' && entry.mediaUrl) {
+                    topMediaHtml = `<div class="w-full h-36 bg-amber-50/40 rounded-2xl border border-violet-100 overflow-hidden"><img src="${entry.mediaUrl}" alt="手繪塗鴉" class="w-full h-full object-contain"></div>`;
+                } else if (entry.mediaType === 'doodle' && entry.doodleKey) {
+                    const doodle = DIARY_CORNER_DOODLES[entry.doodleKey] || DIARY_CORNER_DOODLES.flower;
+                    sideDoodleHtml = `
+                        <div class="flex flex-col items-center justify-center bg-amber-50/60 border border-amber-100/80 rounded-2xl p-2 shrink-0" title="${doodle.label}">
+                            ${doodle.svg}
+                            <span class="text-[9px] font-bold text-amber-700/80 mt-0.5">${doodle.label}</span>
+                        </div>
+                    `;
+                }
+
+                return `
+                    <div class="bg-white/90 backdrop-blur-md rounded-3xl p-4 shadow-sm border border-white space-y-2.5">
+                        ${topMediaHtml}
+                        <div class="flex items-start justify-between gap-2.5">
+                            <p class="flex-1 text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line">${entry.text}</p>
+                            ${sideDoodleHtml}
+                        </div>
+                        <div class="flex items-center justify-between pt-1.5 border-t border-slate-100 text-[10px] text-slate-400">
+                            <span>${entry.date}</span>
+                            <div class="flex items-center gap-2">
+                                ${isToday ? `
+                                    <button onclick="deleteTodayDiaryEntry('${entry.id}')" class="text-rose-500 hover:text-rose-600 font-bold bg-rose-50 hover:bg-rose-100 px-2 py-0.5 rounded-full transition">
+                                        刪除
+                                    </button>
+                                ` : ''}
+                                <span>🔒 私密日記</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ==================== SECURITY PIN & PUSH NOTIFICATIONS ====================
+        function updatePinSettingsUI() {
+            const hintEl = document.getElementById('currentPinHintDisplay');
+            const disableBtn = document.getElementById('disablePinBtn');
+            const lockBtn = document.getElementById('lockAppActionBtn');
+
+            if (savedUserPin) {
+                if (hintEl) {
+                    hintEl.innerText = '已開啟（••••）';
+                    hintEl.className = 'font-bold text-emerald-600';
+                }
+                if (disableBtn) disableBtn.classList.remove('hidden');
+                if (lockBtn) {
+                    lockBtn.innerText = '鎖起來';
+                    lockBtn.className = 'px-3.5 py-1.5 bg-violet-50 hover:bg-violet-100 text-violet-700 text-xs font-bold rounded-2xl transition';
+                }
+            } else {
+                if (hintEl) {
+                    hintEl.innerText = '未開啟';
+                    hintEl.className = 'font-bold text-slate-500';
+                }
+                if (disableBtn) disableBtn.classList.add('hidden');
+                if (lockBtn) {
+                    lockBtn.innerText = '未開啟';
+                    lockBtn.className = 'px-3.5 py-1.5 bg-slate-100 text-slate-400 text-xs font-bold rounded-2xl transition';
+                }
+            }
+        }
+
+        function lockApp() {
+            if (!savedUserPin) {
+                triggerPushNotification('尚未開啟 PIN 碼鎖定 🔒', '請先在「我的設定」設定一組 4 位數 PIN 碼，才能鎖定小手帳哦！');
+                return;
+            }
+            currentPin = '';
+            isAppLocked = true;
+            localStorage.setItem('echoes_is_locked', 'true');
+            updatePinDots();
+            document.getElementById('pinError').innerText = '';
+            document.getElementById('securityOverlay').classList.remove('hidden');
+        }
+
+        function unlockApp() {
+            isAppLocked = false;
+            localStorage.setItem('echoes_is_locked', 'false');
+            document.getElementById('securityOverlay').classList.add('hidden');
+            currentPin = '';
+        }
+
+        function saveCustomPin() {
+            const input = document.getElementById('newCustomPinInput');
+            const val = input.value.trim();
+            if (!/^\d{4}$/.test(val)) {
+                triggerPushNotification('PIN 碼格式不符', '請輸入 4 位數字作為你的專屬解鎖密碼。');
+                return;
+            }
+            savedUserPin = val;
+            localStorage.setItem('echoes_custom_pin', val);
+            input.value = '';
+            updatePinSettingsUI();
+            triggerPushNotification('專屬 PIN 碼已開啟 🔒', '密碼鎖已啟用，鎖定後即使重新整理頁面也需輸入 PIN 碼解鎖。');
+        }
+
+        function disableCustomPin() {
+            savedUserPin = '';
+            isAppLocked = false;
+            localStorage.removeItem('echoes_custom_pin');
+            localStorage.setItem('echoes_is_locked', 'false');
+            updatePinSettingsUI();
+            triggerPushNotification('已關閉 PIN 碼鎖定', '目前小手帳已恢復為未開啟密碼鎖狀態。');
+        }
+
+        function updatePinDots() {
+            const dots = document.querySelectorAll('#pinDots > div');
+            dots.forEach((dot, idx) => {
+                if (idx < currentPin.length) {
+                    dot.classList.add('bg-violet-500', 'border-violet-500');
+                } else {
+                    dot.classList.remove('bg-violet-500', 'border-violet-500');
+                }
+            });
+        }
+
+        function enterPin(digit) {
+            if (currentPin.length < 4) {
+                currentPin += digit;
+                updatePinDots();
+                if (currentPin.length === 4) {
+                    if (currentPin === savedUserPin) {
+                        setTimeout(unlockApp, 150);
+                    } else {
+                        document.getElementById('pinError').innerText = 'PIN 碼錯誤，請重新輸入';
+                        setTimeout(() => {
+                            currentPin = '';
+                            updatePinDots();
+                        }, 600);
+                    }
+                }
+            }
+        }
+
+        function clearPin() {
+            currentPin = '';
+            updatePinDots();
+            document.getElementById('pinError').innerText = '';
+        }
+
+        function toggleStealthPush(enabled) {
+            triggerPushNotification(
+                enabled ? '已開啟低調通知模式 🤫' : '已關閉低調通知模式',
+                enabled ? '鎖屏通知會隱藏好友名稱，保護你的隱私。' : '通知將顯示完整訊息內容。'
+            );
+        }
+
+        async function logoutDevice() {
+            await switchGoogleAccount();
+        }
+
+        let pushTimeout = null;
+        function triggerPushNotification(title, body) {
+            const banner = document.getElementById('pushBanner');
+            if (!banner) return;
+            document.getElementById('pushTitle').innerText = title;
+            document.getElementById('pushBody').innerText = body;
+            banner.classList.remove('hidden');
+            requestAnimationFrame(() => {
+                banner.classList.remove('-translate-y-4', 'opacity-0');
+            });
+            if (pushTimeout) clearTimeout(pushTimeout);
+            pushTimeout = setTimeout(hidePush, 3500);
+        }
+
+        function hidePush() {
+            const banner = document.getElementById('pushBanner');
+            if (!banner) return;
+            banner.classList.add('-translate-y-4', 'opacity-0');
+            setTimeout(() => banner.classList.add('hidden'), 300);
+        }
+
+        function renderAll() {
+            updateAccountUI();
+            renderFriendPills();
+            applyFriendTheme();
+
+            const hasFriends = Object.keys(friendsDatabase).length > 0 && currentFriendKey && friendsDatabase[currentFriendKey];
+            const emptyState = document.getElementById('emptyFriendState');
+            const securityDeleteRow = document.getElementById('securityDeleteFriendRow');
+            const securityFriendName = document.getElementById('securityCurrentFriendName');
+            if (securityDeleteRow) {
+                if (hasFriends) {
+                    securityDeleteRow.classList.remove('hidden');
+                    if (securityFriendName) securityFriendName.innerText = friendsDatabase[currentFriendKey].name;
+                } else {
+                    securityDeleteRow.classList.add('hidden');
+                }
+            }
+            const activeTab = document.querySelector('.nav-item.text-violet-600');
+            const activeTabName = activeTab ? activeTab.id.replace('nav-', '') : 'dashboard';
+
+            if (!hasFriends) {
+                if (activeTabName === 'personal') {
+                    if (emptyState) emptyState.classList.add('hidden');
+                    document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+                    const personalView = document.getElementById('view-personal');
+                    if (personalView) personalView.classList.remove('hidden');
+                } else {
+                    if (emptyState) emptyState.classList.remove('hidden');
+                    if (activeTabName !== 'security') {
+                        document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+                    }
+                }
+            } else {
+                if (emptyState) emptyState.classList.add('hidden');
+                const targetView = document.getElementById(`view-${activeTabName}`);
+                if (targetView) targetView.classList.remove('hidden');
+                renderDashboard();
+                renderBlindSpots();
+                renderMediation();
+                renderPhotos();
+            }
+            renderPersonalDiaries();
+            updatePinSettingsUI();
+            if (typeof lucide !== 'undefined') {
+                lucide.createIcons();
+            }
+        }
+
+        // Expose functions globally for inline HTML handlers
+        Object.assign(window, {
+            startGoogleSignIn,
+            switchGoogleAccount,
+            saveUserProfile,
+            openEditProfileScreen,
+            openPairScreen,
+            closePairScreen,
+            copyMyInviteCode,
+            pairNewFriendByCode,
+            switchTab,
+            selectFriend,
+            openDeleteFriendModal,
+            closeDeleteFriendModal,
+            confirmDeleteCurrentFriend,
+            setTrendRange,
+            updateSliderLabel,
+            saveDailyRating,
+            toggleMyScoreConsent,
+            saveMyRelationshipText,
+            toggleHonestMode,
+            polishFeedbackText,
+            polishMediationText,
+            recallBlindSpotNote,
+            submitAnonymousFeedback,
+            toggleMyCommunicationConsent,
+            recallMediationMessage,
+            sendMediationMessage,
+            sendGentleIcebreaker,
+            setPhotoFilter,
+            openAddPhotoModal,
+            closeAddPhotoModal,
+            handlePhotoFileSelect,
+            saveNewPhoto,
+            setDiaryEntryMode,
+            applyDiaryTemplate,
+            handleDiaryPhotoSelect,
+            setDiaryBrushColor,
+            clearDiaryCanvas,
+            savePersonalDiaryEntry,
+            deleteTodayDiaryEntry,
+            openThemeModal,
+            closeThemeModal,
+            selectCartoonMascot,
+            toggleMascotBgRemoval,
+            handleMascotImageUpload,
+            updateMascotHeaderOffset,
+            updateMascotSize,
+            resetMascotPositions,
+            interactWithMascot,
+            applyPresetTheme,
+            handleThemeImageUpload,
+            updateThemeOverlayOpacity,
+            resetFriendTheme,
+            toggleStealthPush,
+            logoutDevice,
+            saveCustomPin,
+            disableCustomPin,
+            lockApp,
+            unlockApp,
+            enterPin,
+            clearPin,
+            hidePush
+        });
+
+        // Initialize Icons & Auth Listener on Window Load
+        window.addEventListener('DOMContentLoaded', () => {
+            if (typeof lucide !== 'undefined') {
+                lucide.createIcons();
+            }
+            updatePinSettingsUI();
+            if (isAppLocked && savedUserPin) {
+                lockApp();
+            }
+            initDiaryDrawingCanvas();
+            renderCartoonMascots(null);
+            initDraggableMascots();
+            detectCurrentDeviceLabel();
+            initAuthListener();
+            renderAll();
+        });
+    </script>
+</body>
+</html>
